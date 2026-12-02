@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zj9bKBh/k/3BaviFHFIeMMBkbnsjUZL4IxW9La+Zs70=' 'sha256-Ci/WMVpMEXJ4ajfrs0lIDUKxuml/OoEQ3AWGGRihDR4=' 'sha256-XFP20/GdXffiGhWz1DFETFy3ROMt3hwBrZj/0aDVjBA='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zj9bKBh/k/3BaviFHFIeMMBkbnsjUZL4IxW9La+Zs70=' 'sha256-Ci/WMVpMEXJ4ajfrs0lIDUKxuml/OoEQ3AWGGRihDR4=' 'sha256-SxYtUKWPm4wSSfcUIZGf+bmtX7Ltrm2x341bBx009Aw='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -233,7 +233,7 @@ tfoot td { font-weight: 700; border-top: 2px solid var(--borda); }
     <h1>Acompanhamento de Vendas</h1>
     <form id="form-login">
       <label>Usuário <input name="usuario" autocomplete="username" required></label>
-      <label>Código de acesso <input name="senha" type="password" autocomplete="current-password" required></label>
+      <label>Senha externa <input name="senha" type="password" autocomplete="current-password" required minlength="${MIN_SENHA}"><span class="muted pequeno" style="font-weight:400">É a senha de acesso externo, diferente da senha do sistema. Defina a sua no sistema interno, em "Senha externa".</span></label>
       <div class="msg erro oculto"></div>
       <button class="primario">Entrar</button>
     </form>
@@ -584,10 +584,10 @@ const COR = { real: '#f58220', base: '#5aa9de', ideal: '#0072bc', super: '#00528
 const msg = (el, tipo, texto) => { el.innerHTML = texto ? `<div class="msg ${tipo}">${esc(texto)}</div>` : ''; };
 
 // ================= acesso externo (GitHub Pages) =================
-// Este trecho substitui o login do servidor: usuário + código abrem, no navegador, só o que foi
+// Este trecho substitui o login do servidor: usuário + senha externa abrem, no navegador, só o que foi
 // criptografado para aquela pessoa. As chaves ficam apenas na memória da aba.
 let eu = null, acesso = null, base = null, buscadoEm = 0, ultimoUso = Date.now(), recarregando = false;
-const ERRO_LOGIN = 'Usuário ou código inválidos, ou acesso não liberado.';
+const ERRO_LOGIN = 'Usuário ou senha externa inválidos, ou acesso não liberado.';
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 
 function telas(qual) {
@@ -624,9 +624,9 @@ async function decifra(chave, p) {
   const claro = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(p.iv) }, k, b64(p.dados));
   return new Response(new Blob([claro]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
 }
-async function derivaChave(json, usuario, codigo) {
+async function derivaChave(json, usuario, senha) {
   const enc = new TextEncoder();
-  const k = await crypto.subtle.importKey('raw', enc.encode(codigo.replace(/[^0-9A-Z]/gi, '').toUpperCase()), 'PBKDF2', false, ['deriveBits']);
+  const k = await crypto.subtle.importKey('raw', enc.encode(senha.normalize('NFC')), 'PBKDF2', false, ['deriveBits']);
   const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', iterations: json.iteracoes, salt: enc.encode(json.sal + '|' + usuario.trim().toLowerCase()) }, k, 512));
   return { sal: json.sal, chave: bits.slice(0, 32), id: [...bits.slice(32, 48)].map(x => x.toString(16).padStart(2, '0')).join('') };
 }
