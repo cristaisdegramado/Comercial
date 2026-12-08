@@ -1,0 +1,22 @@
+﻿{
+    "name":  "dashboard-cristais",
+    "version":  "1.0.0",
+    "description":  "Dashboard de acompanhamento de vendas - Cristais Gramado",
+    "main":  "server.js",
+    "scripts":  {
+                    "start":  "node server.js",
+                    "criar-admin":  "node scripts/admin.js criar-admin",
+                    "promover-admin":  "node scripts/admin.js promover-admin"
+                },
+    "author":  "",
+    "license":  "ISC",
+    "type":  "commonjs",
+    "dependencies":  {
+                         "bcryptjs":  "^3.0.3",
+                         "chart.js":  "^4.6.2",
+                         "cookie-parser":  "^1.4.7",
+                         "exceljs":  "^4.4.0",
+                         "express":  "^5.3.0",
+                         "multer":  "^2.5.0"
+                     }
+}
