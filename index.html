@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zj9bKBh/k/3BaviFHFIeMMBkbnsjUZL4IxW9La+Zs70=' 'sha256-Ci/WMVpMEXJ4ajfrs0lIDUKxuml/OoEQ3AWGGRihDR4=' 'sha256-SxYtUKWPm4wSSfcUIZGf+bmtX7Ltrm2x341bBx009Aw='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zj9bKBh/k/3BaviFHFIeMMBkbnsjUZL4IxW9La+Zs70=' 'sha256-Ci/WMVpMEXJ4ajfrs0lIDUKxuml/OoEQ3AWGGRihDR4=' 'sha256-8SXh/IkSXlA0j5w+3ODFNRYwELFi3z9dQxLkW2R7MW8='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -706,6 +706,7 @@ function parseBR(s) {
 }
 const NIVEIS = ['usuario', 'lider', 'gerente', 'admin'];
 const temNivel = () => false; // página externa é só de consulta
+const temPainel = p => !!(base && (base.paineis || []).includes(p));
 const COR = { real: '#f58220', base: '#5aa9de', ideal: '#0072bc', super: '#00528a', sonho: '#002f52' };
 const msg = (el, tipo, texto) => { el.innerHTML = texto ? `<div class="msg ${tipo}">${esc(texto)}</div>` : ''; };
 
@@ -769,6 +770,88 @@ function aplica(r) {
   $('#eu-nome').textContent = eu.usuario;
   $('#eu-nivel').textContent = eu.nomeNivel;
   $('#ext-gerado').textContent = 'Publicado em ' + new Date(base.geradoEm).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+  $$('#menu [data-painel]').forEach(b => b.classList.toggle('oculto', !temPainel(b.dataset.painel)));
+}
+
+// ---- Resumo do dia: soma os dias publicados dentro do período ----
+const r2x = v => Math.round((Number(v) || 0) * 100) / 100;
+function juntaLista(listas, chave, campos) {
+  const m = new Map();
+  for (const l of listas) for (const x of l || []) {
+    const k = x[chave], y = m.get(k) || Object.fromEntries([[chave, k], ...campos.map(c => [c, 0])]);
+    campos.forEach(c => { y[c] += Number(x[c]) || 0; });
+    m.set(k, y);
+  }
+  return [...m.values()];
+}
+function resumoPublicado(ini, fim) {
+  const R = base.resumo || { dias: {} };
+  const dias = Object.keys(R.dias).filter(d => d >= ini && d <= fim).sort().map(d => R.dias[d]);
+  const restrito = base.vendedor ? { vendedor: base.vendedor } : null;
+  const k = { vendas: 0, devolucoes: 0, bruto: 0, desconto: 0, itens: 0, bilheteria: 0, ingressos: 0, atendimentos: 0, documentos: 0, visitantes: 0 };
+  let visAt = 0;
+  for (const d of dias) {
+    for (const c of Object.keys(k)) k[c] += Number(d.kpis[c]) || 0;
+    if (d.visitantes) visAt += d.visitantes.atendimentos || 0;
+  }
+  Object.keys(k).forEach(c => { k[c] = r2x(k[c]); });
+  const ordena = l => l.map(x => ({ ...x, valor: r2x(x.valor), qtd: r2x(x.qtd) })).sort((a, b) => b.valor - a.valor);
+  const porVendedor = ordena(juntaLista(dias.map(d => d.porVendedor), 'nome', ['valor', 'qtd', 'atendimentos']))
+    .map(v => ({ ...v, ticketMedio: v.atendimentos ? r2x(v.valor / v.atendimentos) : 0 }));
+  const temVis = !restrito;
+  return {
+    inicio: ini, fim, restrito, erp: !!R.erp,
+    kpis: {
+      ...k, liquido: r2x(k.vendas + k.devolucoes),
+      ticketMedio: k.atendimentos ? r2x(k.vendas / k.atendimentos) : 0,
+      itensPorAtendimento: k.atendimentos ? r2x(k.itens / k.atendimentos) : 0,
+      visitantes: temVis ? k.visitantes : null,
+      conversao: temVis && k.visitantes ? k.atendimentos / k.visitantes : null,
+    },
+    porVendedor,
+    porSetor: ordena(juntaLista(dias.map(d => d.porSetor), 'nome', ['valor', 'qtd'])),
+    porEntrega: ordena(juntaLista(dias.map(d => d.porEntrega), 'nome', ['valor', 'qtd'])),
+    porProduto: ordena(juntaLista(dias.map(d => d.porProduto), 'nome', ['valor', 'qtd'])).slice(0, 15),
+    porDia: dias.flatMap(d => d.porDia),
+    devolPorSetor: juntaLista(dias.map(d => d.devolPorSetor), 'nome', ['valor']).map(x => ({ ...x, valor: r2x(x.valor) })).sort((a, b) => a.valor - b.valor),
+    visitantes: temVis ? {
+      total: k.visitantes, atendimentos: visAt,
+      porHora: juntaLista(dias.map(d => d.visitantes && d.visitantes.porHora), 'hora', ['qtd']).sort((a, b) => a.hora - b.hora),
+      porTipo: juntaLista(dias.map(d => d.visitantes && d.visitantes.porTipo), 'nome', ['qtd']).sort((a, b) => b.qtd - a.qtd),
+    } : null,
+    sincronizado: { quando: dias.map(d => d.sincronizado.quando).filter(Boolean).sort().at(-1) || null, dias: dias.length },
+  };
+}
+
+// ---- Formas de pagamento: filtra os dias e estabelecimentos publicados ----
+/** Vendas distintas: mês inteiro no período usa o total do mês; pedaço de mês soma os dias. */
+function totalVendasPublicado(P, ini, fim, estabs) {
+  const doEstab = r => !estabs.length || estabs.includes(r.estab);
+  let total = 0;
+  for (let m = ini.slice(0, 7); m <= fim.slice(0, 7); m = somaDias(m + '-28', 5).slice(0, 7)) {
+    const ultimo = somaDias(somaDias(m + '-28', 5).slice(0, 7) + '-01', -1);
+    const cheio = ini <= m + '-01' && (fim >= ultimo || fim >= P.fim) && P.inicio <= m + '-01';
+    if (cheio && P.totaisMes) total += P.totaisMes.filter(r => r.mes === m && doEstab(r)).reduce((s, r) => s + r.vendas, 0);
+    else total += P.totais.filter(r => r.data.slice(0, 7) === m && r.data >= ini && r.data <= fim && doEstab(r)).reduce((s, r) => s + r.vendas, 0);
+  }
+  return total;
+}
+function pagamentosPublicados(ini, fim, estabs) {
+  const P = base.pagamentos;
+  if (!P || P.erro) throw new Error(P && P.erro ? P.erro : 'Formas de pagamento não foram publicadas.');
+  const ok = r => r.data >= ini && r.data <= fim && (!estabs.length || estabs.includes(r.estab));
+  const m = new Map();
+  for (const r of P.linhas) if (ok(r)) {
+    const k = `${r.condicao}|${r.meio}|${r.estab}`, y = m.get(k) || { condicao: r.condicao, meio: r.meio, estab: r.estab, valor: 0, vendas: 0 };
+    y.valor += r.valor; y.vendas += r.vendas; m.set(k, y);
+  }
+  if (ini < P.inicio || fim > P.fim) throw new Error(`A versão publicada tem formas de pagamento de ${dataBR(P.inicio)} a ${dataBR(P.fim)}. Escolha um período dentro dessas datas.`);
+  return {
+    inicio: ini, fim, estabelecimentos: estabs, publicado: { inicio: P.inicio, fim: P.fim },
+    totalVendas: totalVendasPublicado(P, ini, fim, estabs),
+    linhas: [...m.values()].map(x => ({ ...x, valor: r2x(x.valor) })),
+    consultadoEm: P.geradoEm,
+  };
 }
 
 /** Faz o papel da API do dashboard interno, só com leitura. */
@@ -783,7 +866,14 @@ async function api(url) {
       aplica(r);
     }
   }
-  const mes = new URL(url, 'https://x.invalid').searchParams.get('mes');
+  const u = new URL(url, 'https://x.invalid'), q = n => u.searchParams.get(n) || '';
+  const precisa = p => { if (!temPainel(p)) throw new Error('Este painel não está liberado para o seu usuário.'); };
+  if (u.pathname === '/api/erp/painel') { precisa('resumo'); return resumoPublicado(q('inicio'), q('fim')); }
+  if (u.pathname === '/api/erp/estabelecimentos') { precisa('pagamentos'); if (!base.pagamentos || base.pagamentos.erro) throw new Error((base.pagamentos && base.pagamentos.erro) || 'Formas de pagamento não foram publicadas.'); return { estabelecimentos: base.pagamentos.estabelecimentos }; }
+  if (u.pathname === '/api/erp/pagamentos') { precisa('pagamentos'); return pagamentosPublicados(q('inicio'), q('fim'), q('estab').split(',').filter(Boolean).map(Number)); }
+  if (u.pathname !== '/api/dashboard') throw new Error('Função disponível só no sistema interno.');
+  precisa(temPainel('dashboard') ? 'dashboard' : 'relatorios');
+  const mes = q('mes');
   const [a, m] = mes.split('-').map(Number);
   const d = base.meses[mes] || { vendas: [], metas: {}, importados: [] };
   return {
@@ -815,7 +905,8 @@ $('#form-login').onsubmit = async e => {
     const com = Object.keys(base.meses).filter(m => base.meses[m].importados.length).sort();
     if (com.length && !com.includes(filtros.mes)) filtros.mes = com.at(-1);
     telas('app');
-    vaiPara('dashboard');
+    const primeira = $$('#menu button').find(b => !b.classList.contains('oculto'));
+    vaiPara(primeira ? primeira.dataset.pag : 'dashboard');
   } catch (err) { mostra(err.message); }
   finally { bt.disabled = false; bt.textContent = 'Entrar'; }
 };
@@ -1182,6 +1273,204 @@ $('#btn-imprimir').onclick = async () => {
     if (!img.complete) await new Promise(r => { img.onload = r; img.onerror = r; });
     window.print();
   } catch (e) { alert(e.message); }
+};
+// ================= RESUMO DO DIA (ERP) =================
+const somaDias = (iso, n) => { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const inteiro = n => (Number(n) || 0).toLocaleString('pt-BR', { maximumFractionDigits: 0 });
+const rz = { ini: hoje(), fim: hoje() };
+const COR_DEVOL = '#ef1a2d', COR_VISIT = '#0072bc';
+
+carregadores.resumo = async () => {
+  $('#rz-ini').value = rz.ini; $('#rz-fim').value = rz.fim;
+  $('#rz-buscar').classList.toggle('oculto', !temNivel('lider'));
+  $$('#rz-atalhos [data-rz]').forEach(b => b.classList.toggle('ativo', b.dataset.rz === rz.atalho));
+  let d;
+  try { d = await api(`/api/erp/painel?inicio=${rz.ini}&fim=${rz.fim}`); }
+  catch (e) { return msg($('#rz-aviso'), 'erro', e.message); }
+  renderResumo(d);
+};
+
+function renderResumo(d) {
+  const k = d.kpis;
+  const periodoTxt = d.inicio === d.fim ? dataBR(d.inicio) : `${dataBR(d.inicio)} a ${dataBR(d.fim)}`;
+  const aviso = $('#rz-aviso');
+  aviso.innerHTML = '';
+  if (d.restrito) aviso.innerHTML = d.restrito.vendedor
+    ? `<div class="msg info aviso-restrito">Você está vendo apenas as vendas de <b>${esc(d.restrito.vendedor)}</b>.</div>`
+    : '<div class="msg info aviso-restrito">Seu usuário ainda não está vinculado a um vendedor. Peça ao administrador para fazer o vínculo.</div>';
+  else if (!d.erp) aviso.innerHTML = '<div class="msg info">A conexão com o banco do ERP ainda não foi configurada no servidor.</div>';
+  else if (!d.sincronizado.dias) aviso.innerHTML = `<div class="msg info">Ainda não há dados do ERP para ${esc(periodoTxt)}.${temNivel('lider') ? ' Clique em "Buscar do ERP".' : ''}</div>`;
+
+  const kpis = [
+    ['Loja · faturamento líquido', brl(k.liquido), `vendas ${brlCurto(k.vendas)} · devoluções ${brlCurto(k.devolucoes)}`],
+    ['Vendas faturadas', inteiro(k.atendimentos), `${inteiro(k.documentos)} documento(s) fiscal(is)`],
+    ['Ticket médio', brl(k.ticketMedio), `${num2(k.itensPorAtendimento)} itens por venda`],
+    ['Itens faturados', inteiro(k.itens), `desconto concedido ${brl(k.desconto)}`],
+  ];
+  if (k.visitantes !== null) kpis.push(
+    ['Visitantes', inteiro(k.visitantes), 'pulseiras no período'],
+    ['Conversão', k.conversao === null ? '—' : pct(k.conversao), 'vendas faturadas ÷ visitantes'],
+    ['Faturamento por visitante', k.visitantes ? brl(k.liquido / k.visitantes) : '—', 'loja ÷ visitantes'],
+    ['Bilheteria', brl(k.bilheteria), `${inteiro(k.ingressos)} ingresso(s) vendido(s)`],
+  );
+  $('#rz-kpis').innerHTML = kpis.map(([r, v, s]) => `<div class="kpi"><div class="rotulo">${r}</div><div class="valor">${v}</div><div class="sub">${esc(s)}</div></div>`).join('');
+
+  // por dia (só faz sentido com mais de um dia)
+  const variosDias = d.inicio !== d.fim;
+  $('#rz-painel-dia').classList.toggle('oculto', !variosDias);
+  if (variosDias) {
+    const dias = []; for (let x = d.inicio; x <= d.fim; x = somaDias(x, 1)) dias.push(x);
+    const pd = Object.fromEntries(d.porDia.map(r => [r.data, r]));
+    grafico('rz-g-dia', {
+      type: 'bar',
+      data: { labels: dias.map(x => dataBR(x).slice(0, 5)), datasets: [
+        { label: 'Vendas', data: dias.map(x => pd[x]?.vendas || 0), backgroundColor: COR.real, borderRadius: 4, maxBarThickness: 26, stack: 's' },
+        ...(d.visitantes ? [{ label: 'Bilheteria', data: dias.map(x => pd[x]?.bilheteria || 0), backgroundColor: COR_VISIT, borderRadius: 4, maxBarThickness: 26, stack: 's' }] : []),
+        { label: 'Devoluções', data: dias.map(x => pd[x]?.devolucoes || 0), backgroundColor: COR_DEVOL, borderRadius: 4, maxBarThickness: 26, stack: 's' },
+      ] },
+      options: { maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
+        scales: { x: { stacked: true, grid: { display: false } }, y: { ...eixoMoeda, stacked: true } },
+        plugins: { legend: { display: true, position: 'bottom' }, tooltip: { callbacks: { label: c => ` ${c.dataset.label}: ${brl(c.parsed.y)}` } } } },
+    });
+  }
+
+  const nv = l => l.map(x => ({ nome: x.nome, valor: x.valor }));
+  barrasH('rz-g-vend', 'rz-wrap-vend', nv(d.porVendedor), k.vendas, COR.real, () => {});
+  barrasH('rz-g-setor', 'rz-wrap-setor', nv(d.porSetor), k.vendas, COR.real, () => {});
+  barrasH('rz-g-entrega', 'rz-wrap-entrega', nv(d.porEntrega), k.vendas, COR.ideal, () => {});
+  barrasH('rz-g-prod', 'rz-wrap-prod', nv(d.porProduto), k.vendas, COR.real, () => {});
+
+  $('#rz-visitantes').classList.toggle('oculto', !d.visitantes);
+  if (d.visitantes) {
+    const eixoQtd = { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#ece9e4' }, border: { display: false } };
+    grafico('rz-g-hora', {
+      type: 'bar',
+      data: { labels: d.visitantes.porHora.map(h => `${String(h.hora).padStart(2, '0')}h`), datasets: [{ data: d.visitantes.porHora.map(h => h.qtd), backgroundColor: COR_VISIT, borderRadius: 4, maxBarThickness: 30 }] },
+      options: { maintainAspectRatio: false, scales: { x: { grid: { display: false } }, y: eixoQtd },
+        plugins: { tooltip: { callbacks: { label: c => ` ${inteiro(c.parsed.y)} visitante(s)` } } } },
+    });
+    const tipos = d.visitantes.porTipo;
+    $('#rz-wrap-tipo').style.height = Math.max(160, tipos.length * 30 + 40) + 'px';
+    grafico('rz-g-tipo', {
+      type: 'bar',
+      data: { labels: tipos.map(t => t.nome), datasets: [{ data: tipos.map(t => t.qtd), backgroundColor: COR_VISIT, borderRadius: 4, barThickness: 18 }] },
+      options: { indexAxis: 'y', maintainAspectRatio: false, scales: { x: eixoQtd, y: { grid: { display: false } } },
+        plugins: { tooltip: { callbacks: { label: c => ` ${inteiro(c.parsed.x)} · ${pct(d.visitantes.total ? c.parsed.x / d.visitantes.total : 0)}` } } } },
+    });
+  }
+
+  $('#rz-tab-vend').innerHTML = d.porVendedor.length ? `<table><thead><tr><th>Vendedor</th><th class="num">Vendas</th><th class="num">% do total</th><th class="num">Vendas faturadas</th><th class="num">Ticket médio</th><th class="num">Itens</th></tr></thead><tbody>
+    ${d.porVendedor.map(v => `<tr><td>${esc(v.nome)}</td><td class="num"><b>${num2(v.valor)}</b></td><td class="num">${pct(k.vendas ? v.valor / k.vendas : 0)}</td><td class="num">${inteiro(v.atendimentos)}</td><td class="num">${v.ticketMedio ? num2(v.ticketMedio) : '–'}</td><td class="num">${inteiro(v.qtd)}</td></tr>`).join('')}</tbody>
+    <tfoot><tr><td>Total</td><td class="num">${num2(k.vendas)}</td><td class="num">100%</td><td class="num">${inteiro(k.atendimentos)}</td><td class="num">${k.ticketMedio ? num2(k.ticketMedio) : '–'}</td><td class="num">${inteiro(k.itens)}</td></tr></tfoot></table>`
+    : '<p class="muted">Sem vendas no período.</p>';
+  $('#rz-rodape').textContent = d.sincronizado.quando ? `Dados do ERP buscados em ${d.sincronizado.quando.replace(/^(\d{4})-(\d\d)-(\d\d)/, '$3/$2/$1')}.` : '';
+}
+
+function rzPeriodo(ini, fim, atalho = null) { rz.ini = ini; rz.fim = fim < ini ? ini : fim; rz.atalho = atalho; carregadores.resumo(); }
+$$('#rz-atalhos [data-rz]').forEach(b => b.onclick = () => {
+  const h = hoje(), a = b.dataset.rz;
+  if (a === 'hoje') rzPeriodo(h, h, a);
+  if (a === 'ontem') rzPeriodo(somaDias(h, -1), somaDias(h, -1), a);
+  if (a === '7') rzPeriodo(somaDias(h, -6), h, a);
+  if (a === 'mes') rzPeriodo(h.slice(0, 8) + '01', h, a);
+});
+rz.atalho = 'hoje';
+$('#rz-ini').onchange = e => rzPeriodo(e.target.value || hoje(), $('#rz-fim').value || e.target.value);
+$('#rz-fim').onchange = e => rzPeriodo($('#rz-ini').value || e.target.value, e.target.value || hoje());
+$('#rz-atualizar').onclick = () => carregadores.resumo();
+$('#rz-buscar').onclick = async () => {
+  const b = $('#rz-buscar');
+  b.disabled = true; b.textContent = 'Buscando…';
+  try { await api('/api/erp/sincronizar', { metodo: 'POST', corpo: { inicio: rz.ini, fim: rz.fim } }); limpaCache(); await carregadores.resumo(); }
+  catch (e) { msg($('#rz-aviso'), 'erro', e.message); }
+  finally { b.disabled = false; b.textContent = 'Buscar do ERP'; }
+};
+
+// ================= FORMAS DE PAGAMENTO (ERP) =================
+const pg = { ini: hoje().slice(0, 8) + '01', fim: hoje(), atalho: 'mes', estabs: new Set(), lista: null, dados: null, agrupar: 'condicao' };
+carregadores.pagamentos = async () => {
+  $('#pg-ini').value = pg.ini; $('#pg-fim').value = pg.fim; $('#pg-agrupar').value = pg.agrupar;
+  $$('#pg-atalhos [data-pg]').forEach(b => b.classList.toggle('ativo', b.dataset.pg === pg.atalho));
+  if (!pg.lista) {
+    try { pg.lista = (await api('/api/erp/estabelecimentos')).estabelecimentos; }
+    catch (e) { $('#pg-estabs').innerHTML = ''; return msg($('#pg-aviso'), 'erro', e.message); }
+  }
+  renderEstabs();
+  await consultaPagamentos();
+};
+function renderEstabs() {
+  $('#pg-estabs').innerHTML = pg.lista.map(e => `<button type="button" class="chip ${pg.estabs.has(e.id) ? 'ativo' : ''}" data-estab="${e.id}" title="${esc(e.completo)}">${esc(e.nome)}</button>`).join('');
+  $$('#pg-estabs [data-estab]').forEach(b => b.onclick = () => {
+    const id = Number(b.dataset.estab);
+    pg.estabs.has(id) ? pg.estabs.delete(id) : pg.estabs.add(id);
+    renderEstabs(); consultaPagamentos();
+  });
+}
+let pgPedido = 0;
+async function consultaPagamentos(forcar = false) {
+  const n = ++pgPedido;
+  msg($('#pg-aviso'), 'info', 'Consultando o ERP…');
+  try {
+    const q = `inicio=${pg.ini}&fim=${pg.fim}&estab=${[...pg.estabs].join(',')}${forcar ? '&novo=1' : ''}`;
+    const d = await api('/api/erp/pagamentos?' + q);
+    if (n !== pgPedido) return; // chegou uma consulta mais nova
+    pg.dados = d;
+    $('#pg-aviso').innerHTML = '';
+    renderPagamentos();
+  } catch (e) { if (n === pgPedido) msg($('#pg-aviso'), 'erro', e.message); }
+}
+function agrupaPagamentos() {
+  const k = pg.agrupar, m = new Map();
+  for (const l of pg.dados.linhas) {
+    const x = m.get(l[k]) || { nome: l[k], valor: 0, vendas: 0 };
+    x.valor += l.valor; x.vendas += l.vendas; m.set(l[k], x);
+  }
+  return [...m.values()].map(x => ({ ...x, valor: Math.round(x.valor * 100) / 100 })).sort((a, b) => b.valor - a.valor);
+}
+function renderPagamentos() {
+  const itens = agrupaPagamentos();
+  const total = itens.reduce((s, x) => s + x.valor, 0), vendas = pg.dados.totalVendas;
+  const rotulo = pg.agrupar === 'meio' ? 'meio de pagamento' : 'condição de pagamento';
+  $('#pg-titulo-graf').textContent = $('#pg-titulo-tab').textContent = 'Venda líquida por ' + rotulo;
+  const maior = itens[0];
+  const nomesEst = pg.estabs.size ? pg.lista.filter(e => pg.estabs.has(e.id)).map(e => e.nome).join(', ') : 'todos os estabelecimentos';
+  $('#pg-kpis').innerHTML = [
+    ['Venda líquida', brl(total), `${dataBR(pg.dados.inicio)} a ${dataBR(pg.dados.fim)}`],
+    ['Maior ' + (pg.agrupar === 'meio' ? 'meio' : 'condição'), maior ? esc(maior.nome) : '—', maior ? `${brl(maior.valor)} · ${pct(total ? maior.valor / total : 0)}` : ''],
+    ['Vendas', inteiro(vendas), 'atendimentos distintos no período'],
+    ['Estabelecimentos', pg.estabs.size ? inteiro(pg.estabs.size) : 'Todos', nomesEst],
+  ].map(([r, v, s]) => `<div class="kpi"><div class="rotulo">${r}</div><div class="valor${String(v).length > 18 ? ' valor-texto' : ''}">${v}</div><div class="sub">${esc(s)}</div></div>`).join('');
+  barrasH('pg-g', 'pg-wrap', itens.map(x => ({ nome: x.nome, valor: x.valor })), total, COR.real, () => {});
+  $('#pg-tab').innerHTML = itens.length ? `<table><thead><tr><th>${pg.agrupar === 'meio' ? 'Meio' : 'Condição'} de pagamento</th><th class="num">Venda líquida</th><th class="num">%</th><th class="num" title="Atendimentos com essa forma; quem pagou com duas formas aparece nas duas">Vendas</th></tr></thead>
+    <tbody>${itens.map(x => `<tr><td>${esc(x.nome)}</td><td class="num"><b>${brl(x.valor)}</b></td><td class="num">${pct(total ? x.valor / total : 0)}</td><td class="num">${inteiro(x.vendas)}</td></tr>`).join('')}</tbody>
+    <tfoot><tr><td>Total</td><td class="num">${brl(total)}</td><td class="num">100%</td><td class="num">${inteiro(vendas)}</td></tr></tfoot></table>`
+    : '<p class="muted">Sem vendas no período e estabelecimentos escolhidos.</p>';
+  $('#pg-rodape').textContent = pg.dados.publicado
+    ? `Dados do ERP publicados em ${new Date(pg.dados.consultadoEm).toLocaleString('pt-BR')}, de ${dataBR(pg.dados.publicado.inicio)} a ${dataBR(pg.dados.publicado.fim)}.`
+    : `Consulta direta ao ERP (view VWCRISTAIS_VENDAS, valor faturado) em ${new Date(pg.dados.consultadoEm).toLocaleString('pt-BR')}. Os resultados ficam guardados por 5 minutos; "Atualizar" consulta de novo.`;
+}
+function pgPeriodo(ini, fim, atalho = null) { pg.ini = ini; pg.fim = fim < ini ? ini : fim; pg.atalho = atalho; carregadores.pagamentos(); }
+$$('#pg-atalhos [data-pg]').forEach(b => b.onclick = () => {
+  const h = hoje(), a = b.dataset.pg;
+  if (a === 'hoje') pgPeriodo(h, h, a);
+  if (a === 'mes') pgPeriodo(h.slice(0, 8) + '01', h, a);
+  if (a === 'mes-1') { const fimAnt = somaDias(h.slice(0, 8) + '01', -1); pgPeriodo(fimAnt.slice(0, 8) + '01', fimAnt, a); }
+  if (a === 'ano') pgPeriodo(h.slice(0, 5) + '01-01', h, a);
+});
+$('#pg-ini').onchange = e => pgPeriodo(e.target.value || hoje(), $('#pg-fim').value || e.target.value);
+$('#pg-fim').onchange = e => pgPeriodo($('#pg-ini').value || e.target.value, e.target.value || hoje());
+$('#pg-agrupar').onchange = e => { pg.agrupar = e.target.value; if (pg.dados) renderPagamentos(); };
+$('#pg-atualizar').onclick = () => consultaPagamentos(true);
+$('#pg-csv').onclick = () => {
+  if (!pg.dados) return;
+  const itens = agrupaPagamentos(), total = itens.reduce((s, x) => s + x.valor, 0);
+  const cel = v => `"${String(v).replace(/"/g, '""')}"`;
+  const linhas = [[pg.agrupar === 'meio' ? 'Meio de pagamento' : 'Condição de pagamento', 'Venda líquida', '%', 'Vendas'].map(cel).join(';'),
+    ...itens.map(x => [cel(x.nome), num2(x.valor), (total ? x.valor / total * 100 : 0).toLocaleString('pt-BR', { maximumFractionDigits: 2 }), x.vendas].join(';'))];
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['﻿' + linhas.join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+  a.download = `formas-pagamento-${pg.dados.inicio}-a-${pg.dados.fim}.csv`;
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 };
 
 telas('login');
