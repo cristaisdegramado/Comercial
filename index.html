@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zj9bKBh/k/3BaviFHFIeMMBkbnsjUZL4IxW9La+Zs70=' 'sha256-Ci/WMVpMEXJ4ajfrs0lIDUKxuml/OoEQ3AWGGRihDR4=' 'sha256-8SXh/IkSXlA0j5w+3ODFNRYwELFi3z9dQxLkW2R7MW8='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zj9bKBh/k/3BaviFHFIeMMBkbnsjUZL4IxW9La+Zs70=' 'sha256-Ci/WMVpMEXJ4ajfrs0lIDUKxuml/OoEQ3AWGGRihDR4=' 'sha256-U8RBXluxDj8IubA4wc0T9xuHJHRnANjJip4TZI1Lgpk='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -244,6 +244,69 @@ tfoot td { font-weight: 700; border-top: 2px solid var(--borda); }
 .u-paineis { min-width: 190px; }
 .u-paineis label.inline { display: flex; gap: 6px; align-items: center; margin: 2px 0; white-space: nowrap; }
 
+/* --- comparativo com o ano anterior (formas de pagamento) --- */
+.pg-coluna { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.pg-coluna > .painel { margin: 0; }
+.pg-comp-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+.pg-comp-kpis .item { border: 1px solid var(--borda); border-radius: var(--raio); padding: 10px 12px; }
+.pg-comp-kpis .rotulo { font-size: 11px; color: var(--texto-2); font-weight: 500; text-transform: uppercase; letter-spacing: .08em; }
+.pg-comp-kpis .atual { font-size: 18px; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.pg-comp-kpis .ant { font-size: 12px; color: var(--texto-3); font-variant-numeric: tabular-nums; }
+.pg-comp-tab { max-height: 360px; }
+.pg-comp-tab table { font-size: 13px; }
+.pg-comp-tab td:first-child { min-width: 130px; }
+.var-pos { color: var(--azul); font-weight: 600; }
+.var-neg { color: var(--vermelho); font-weight: 600; }
+@media (max-width: 760px) { .pg-comp-kpis { grid-template-columns: minmax(0, 1fr); } }
+
+/* --- ingressos --- */
+.ig-tabela { max-height: 640px; }
+.ig-tabela table { font-size: 13px; }
+.ig-grade { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+@media (max-width: 1100px) { .ig-grade { grid-template-columns: minmax(0, 1fr); } }
+.ig-tabela td:first-child { min-width: 150px; font-size: 12px; }
+#ig-legenda { display: inline-flex; gap: 14px; font-size: 12px; color: var(--texto-2); }
+#ig-legenda i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+
+/* --- data e hora da última atualização (topo de cada painel) --- */
+.atualizado { margin-left: auto; align-self: center; font-size: 12px; color: var(--texto-2); white-space: nowrap; }
+.atualizado:empty { display: none; }
+.atualizado b { color: var(--texto); font-weight: 600; font-variant-numeric: tabular-nums; }
+.atualizado .ponto-at { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--azul); margin-right: 6px; vertical-align: 0; }
+.atualizado.antigo .ponto-at { background: var(--amarelo); box-shadow: 0 0 0 1px #b38f00; }
+.painel-cab .atualizado { margin-left: auto; }
+
+/* ---------- Eventos: cupons e rateio ---------- */
+.ev-tabela table td { vertical-align: top; }
+.ev-tabela tr.ev-cupom { cursor: pointer; }
+.ev-tabela tr.ev-cupom:hover td { background: var(--creme); }
+.ev-tabela tr.ev-itens > td { background: var(--fundo); padding: 6px 12px 12px 36px; }
+.ev-tabela .ev-sub { width: 100%; font-size: 12px; }
+.ev-tabela .ev-sub th, .ev-tabela .ev-sub td { padding: 3px 8px; }
+.ev-seta { display: inline-block; width: 14px; color: var(--texto-3); transition: transform .15s; }
+tr.aberto .ev-seta { transform: rotate(90deg); }
+.etiqueta.rateio { background: #fff3e6; color: #a35200; }
+.etiqueta.alerta { background: #fff7d1; color: #7a5d00; }
+.ev-para { color: var(--azul); font-weight: 650; }
+.ev-de { text-decoration: line-through; color: var(--texto-3); }
+.modal:has(.ev-editor) { width: min(760px, 100%); max-height: calc(100vh - 32px); overflow-y: auto; }
+.ev-editor .ev-cab { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 13px; color: var(--texto-2); margin-bottom: 4px; }
+.ev-editor .ev-modo { display: flex; gap: 8px; }
+.ev-editor .ev-modo label { display: block; flex: 1; border: 1px solid var(--borda); border-radius: 8px; padding: 10px 12px; cursor: pointer; font-weight: 600; }
+.ev-editor .ev-modo label:has(input:checked) { border-color: var(--azul); background: #eef4fc; }
+.ev-editor .ev-modo small { display: block; font-weight: 400; color: var(--texto-3); }
+.ev-editor .ev-modo input { width: auto; margin: 0 6px 0 0; vertical-align: -2px; }
+.ev-editor table { width: 100%; font-size: 13px; }
+.ev-editor table td, .ev-editor table th { padding: 4px 6px; }
+.ev-editor select, .ev-editor input[type=number] { width: 100%; }
+.ev-editor .ev-soma { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; }
+.ev-editor .ev-soma .falta { color: var(--critico); font-weight: 650; }
+.ev-editor .ev-soma .fecha { color: var(--bom); font-weight: 650; }
+.ev-editor .ev-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.ev-editor .ev-chips button { font-size: 12px; padding: 3px 10px; border-radius: 99px; }
+.ev-editor .acoes .esquerda { margin-right: auto; }
+.u-rateio { white-space: nowrap; }
+
 </style>
 </head>
 <body>
@@ -270,6 +333,8 @@ tfoot td { font-weight: 700; border-top: 2px solid var(--borda); }
       <button data-pag="dashboard" data-painel="dashboard" class="ativo">Dashboard</button>
       <button data-pag="resumo" data-painel="resumo">Resumo do dia</button>
       <button data-pag="pagamentos" data-painel="pagamentos">Formas de pagamento</button>
+      <button data-pag="ingressos" data-painel="ingressos">Ingressos</button>
+      <button data-pag="eventos" data-painel="eventos">Eventos</button>
       <button data-pag="relatorios" data-painel="relatorios">Relatórios</button>
     </nav>
     <div class="usuario-chip">
@@ -294,6 +359,7 @@ tfoot td { font-weight: 700; border-top: 2px solid var(--borda); }
           </select>
         </label>
         <button id="btn-atualizar" title="Recarregar dados">Atualizar</button>
+        <span class="atualizado" id="dash-atualizado"></span>
       </div>
       <div id="dash-aviso"></div>
 
@@ -353,7 +419,8 @@ tfoot td { font-weight: 700; border-top: 2px solid var(--borda); }
           <button type="button" data-rz="mes">Mês atual</button>
         </span>
         <button id="rz-atualizar" title="Recarregar">Atualizar</button>
-        <button id="rz-buscar" class="primario oculto" data-nivel="lider" title="Busca agora no banco do ERP o período selecionado">Buscar do ERP</button>
+        <button id="rz-buscar" class="primario oculto" data-nivel="admin" title="Busca agora no banco do ERP o período selecionado">Buscar do ERP</button>
+        <span class="atualizado" id="rz-atualizado"></span>
       </div>
       <div id="rz-aviso"></div>
 
@@ -423,6 +490,7 @@ tfoot td { font-weight: 700; border-top: 2px solid var(--borda); }
         </label>
         <button id="pg-atualizar" title="Consultar o ERP de novo">Atualizar</button>
         <button id="pg-csv" title="Baixar a tabela em CSV (abre no Excel)">Baixar CSV</button>
+        <span class="atualizado" id="pg-atualizado"></span>
       </div>
       <div class="painel">
         <div class="painel-cab"><h2>Estabelecimento</h2><span class="muted pequeno">clique para marcar ou desmarcar · nenhum marcado = todos</span></div>
@@ -435,18 +503,87 @@ tfoot td { font-weight: 700; border-top: 2px solid var(--borda); }
           <div class="painel-cab"><h2 id="pg-titulo-graf">Venda líquida por condição de pagamento</h2></div>
           <div class="grafico alto" id="pg-wrap"><canvas id="pg-g" aria-label="Venda líquida por forma de pagamento"></canvas></div>
         </div>
-        <div class="painel">
-          <div class="painel-cab"><h2 id="pg-titulo-tab">Venda líquida por condição de pagamento</h2></div>
-          <div class="tabela-wrap pg-tabela" id="pg-tab"></div>
+        <div class="pg-coluna">
+          <div class="painel">
+            <div class="painel-cab"><h2 id="pg-titulo-tab">Venda líquida por condição de pagamento</h2></div>
+            <div class="tabela-wrap pg-tabela" id="pg-tab"></div>
+          </div>
+          <div class="painel">
+            <div class="painel-cab"><h2>Comparativo com o ano anterior</h2><span class="muted pequeno" id="pg-comp-periodo"></span></div>
+            <div class="pg-comp-kpis" id="pg-comp-kpis"></div>
+            <div class="tabela-wrap pg-tabela pg-comp-tab" id="pg-comp-tab"></div>
+          </div>
         </div>
       </div>
       <p class="muted pequeno" id="pg-rodape"></p>
     </section>
 
+    <!-- ---------- INGRESSOS (ERP, líder ou acima) ---------- -->
+    <section data-pagina="ingressos" class="oculto">
+      <div class="filtros">
+        <label>Data inicial <input type="date" id="ig-ini"></label>
+        <label>Data final <input type="date" id="ig-fim"></label>
+        <span class="atalhos" id="ig-atalhos">
+          <button type="button" data-ig="hoje">Hoje</button>
+          <button type="button" data-ig="mes">Mês atual</button>
+          <button type="button" data-ig="mes-1">Mês anterior</button>
+          <button type="button" data-ig="ano">Ano</button>
+        </span>
+        <label>Medir por
+          <select id="ig-medida">
+            <option value="quantidade">Quantidade de ingressos</option>
+            <option value="valor">Valor (R$)</option>
+          </select>
+        </label>
+        <button id="ig-atualizar" title="Consultar o ERP de novo">Atualizar</button>
+        <button id="ig-csv" title="Baixar a tabela em CSV (abre no Excel)">Baixar CSV</button>
+        <span class="atualizado" id="ig-atualizado"></span>
+      </div>
+      <div id="ig-aviso"></div>
+      <div class="grade g4" id="ig-kpis"></div>
+      <div class="grade g2 ig-grade">
+        <div class="painel">
+          <div class="painel-cab"><h2>Participação por tipo de ingresso</h2><span class="legenda" id="ig-legenda"></span></div>
+          <div class="grafico alto" id="ig-wrap"><canvas id="ig-g" aria-label="Participação de cada tipo de ingresso, atual e ano anterior"></canvas></div>
+        </div>
+        <div class="painel">
+          <div class="painel-cab"><h2>Tipos de ingresso × ano anterior</h2><span class="muted pequeno" id="ig-periodos"></span></div>
+          <div class="tabela-wrap pg-tabela ig-tabela" id="ig-tab"></div>
+        </div>
+      </div>
+      <p class="muted pequeno" id="ig-rodape"></p>
+    </section>
+
+    <!-- ---------- EVENTOS (cupons e rateio entre vendedores) ---------- -->
+    <section data-pagina="eventos" class="oculto">
+      <div class="filtros">
+        <label>Data <input type="date" id="ev-data"></label>
+        <span class="atalhos" id="ev-atalhos">
+          <button type="button" data-ev="0">Hoje</button>
+          <button type="button" data-ev="-1">Ontem</button>
+        </span>
+        <label>Vendedor <select id="ev-vendedor"><option value="">Todos</option></select></label>
+        <label>Buscar <input type="search" id="ev-busca" placeholder="nº do cupom, cliente ou produto"></label>
+        <label class="inline"><input type="checkbox" id="ev-so-rateio"> Só com rateio</label>
+        <button id="ev-atualizar" title="Consultar o ERP de novo">Atualizar</button>
+        <span class="atualizado" id="ev-atualizado"></span>
+      </div>
+      <div id="ev-aviso"></div>
+      <div class="grade g4" id="ev-kpis"></div>
+      <div class="painel">
+        <div class="painel-cab"><h2>Vendas por cupom</h2><span class="muted pequeno" id="ev-info"></span></div>
+        <div class="tabela-wrap ev-tabela" id="ev-tab"></div>
+      </div>
+      <div class="painel">
+        <div class="painel-cab"><h2>Histórico de alterações</h2><span class="muted pequeno" id="ev-hist-periodo"></span></div>
+        <div class="tabela-wrap" id="ev-hist"></div>
+      </div>
+    </section>
+
     <!-- ---------- RELATÓRIOS ---------- -->
     <section data-pagina="relatorios" class="oculto">
       <div class="painel">
-        <div class="painel-cab"><h2>Relatórios de acompanhamento</h2></div>
+        <div class="painel-cab"><h2>Relatórios de acompanhamento</h2><span class="atualizado" id="rel-atualizado"></span></div>
         <div class="campos">
           <label>Mês <input type="month" id="r-mes"></label>
           <label>Período
@@ -710,6 +847,26 @@ const temPainel = p => !!(base && (base.paineis || []).includes(p));
 const COR = { real: '#f58220', base: '#5aa9de', ideal: '#0072bc', super: '#00528a', sonho: '#002f52' };
 const msg = (el, tipo, texto) => { el.innerHTML = texto ? `<div class="msg ${tipo}">${esc(texto)}</div>` : ''; };
 
+// ================= data e hora da última atualização =================
+/** Aceita "AAAA-MM-DD HH:MM:SS" (hora local, do SQLite) ou ISO com fuso. */
+function dataHora(s) {
+  if (!s) return null;
+  const d = new Date(/[zZ]|[+-]\d\d:\d\d$/.test(s) ? s : String(s).replace(' ', 'T'));
+  return isNaN(d) ? null : d;
+}
+/** Selo "Atualizado em dd/mm/aaaa às hh:mm" no topo de um painel; amarelo se tiver mais de 1 hora. */
+function marcaAtualizacao(id, quando, detalhe = '') {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const d = dataHora(quando);
+  if (!d) { el.innerHTML = ''; return; }
+  const txt = `${d.toLocaleDateString('pt-BR')} às ${d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`;
+  const antigo = Date.now() - d.getTime() > 3600 * 1000;
+  el.classList.toggle('antigo', antigo);
+  el.title = (detalhe ? detalhe + ' · ' : '') + d.toLocaleString('pt-BR') + (antigo ? ' · há mais de 1 hora' : '');
+  el.innerHTML = `<span class="ponto-at"></span>Atualizado em <b>${txt}</b>`;
+}
+
 // ================= acesso externo (GitHub Pages) =================
 // Este trecho substitui o login do servidor: usuário + senha externa abrem, no navegador, só o que foi
 // criptografado para aquela pessoa. As chaves ficam apenas na memória da aba.
@@ -854,6 +1011,20 @@ function pagamentosPublicados(ini, fim, estabs) {
   };
 }
 
+// ---- Ingressos: soma os dias publicados no período ----
+function ingressosPublicados(ini, fim) {
+  const I = base.ingressos;
+  if (!I || I.erro) throw new Error(I && I.erro ? I.erro : 'Os ingressos não foram publicados.');
+  if (ini < I.inicio || fim > I.fim) throw new Error(`A versão publicada tem ingressos de ${dataBR(I.inicio)} a ${dataBR(I.fim)}. Escolha um período dentro dessas datas.`);
+  const m = new Map();
+  for (const [data, t, q, v] of I.linhas) if (data >= ini && data <= fim) {
+    const y = m.get(t) || { tipo: I.tipos[t], quantidade: 0, valor: 0 };
+    y.quantidade += q; y.valor += v; m.set(t, y);
+  }
+  return { inicio: ini, fim, publicado: { inicio: I.inicio, fim: I.fim }, consultadoEm: I.geradoEm,
+    linhas: [...m.values()].map(x => ({ ...x, quantidade: r2x(x.quantidade), valor: r2x(x.valor) })) };
+}
+
 /** Faz o papel da API do dashboard interno, só com leitura. */
 async function api(url) {
   if (!eu) throw new Error('Entre novamente.');
@@ -870,6 +1041,7 @@ async function api(url) {
   const precisa = p => { if (!temPainel(p)) throw new Error('Este painel não está liberado para o seu usuário.'); };
   if (u.pathname === '/api/erp/painel') { precisa('resumo'); return resumoPublicado(q('inicio'), q('fim')); }
   if (u.pathname === '/api/erp/estabelecimentos') { precisa('pagamentos'); if (!base.pagamentos || base.pagamentos.erro) throw new Error((base.pagamentos && base.pagamentos.erro) || 'Formas de pagamento não foram publicadas.'); return { estabelecimentos: base.pagamentos.estabelecimentos }; }
+  if (u.pathname === '/api/erp/ingressos') { precisa('ingressos'); return ingressosPublicados(q('inicio'), q('fim')); }
   if (u.pathname === '/api/erp/pagamentos') { precisa('pagamentos'); return pagamentosPublicados(q('inicio'), q('fim'), q('estab').split(',').filter(Boolean).map(Number)); }
   if (u.pathname !== '/api/dashboard') throw new Error('Função disponível só no sistema interno.');
   precisa(temPainel('dashboard') ? 'dashboard' : 'relatorios');
@@ -879,6 +1051,7 @@ async function api(url) {
   return {
     mes, diasNoMes: new Date(a, m, 0).getDate(), ...d, mesesComDados: Object.keys(base.meses),
     restrito: base.vendedor ? { vendedor: base.vendedor } : null, baseMeta: base.baseMeta,
+    atualizadoEm: base.atualizadoEm || base.geradoEm,
   };
 }
 
@@ -1004,12 +1177,13 @@ function renderDashboard() {
       ? `<div class="msg info aviso-restrito">Você está vendo apenas as vendas de <b>${esc(d.restrito.vendedor)}</b>.</div>`
       : `<div class="msg info aviso-restrito">Seu usuário ainda não está vinculado a um vendedor. Peça ao administrador para fazer o vínculo.</div>`;
   } else if (!d.importados.length) {
-    aviso.innerHTML = `<div class="msg info">Nenhum dado importado para ${esc(nomeMes(d.mes))}. ${temNivel('lider') ? 'Use "Importar dados" para carregar a planilha de cada dia.' : ''}</div>`;
+    aviso.innerHTML = `<div class="msg info">Nenhum dado importado para ${esc(nomeMes(d.mes))}. ${temNivel('admin') ? 'Use "Importar dados" para carregar a planilha de cada dia.' : ''}</div>`;
   }
   if (filtros.tipo !== d.baseMeta) {
     aviso.insertAdjacentHTML('beforeend', `<div class="msg info">Atenção: as metas estão cadastradas com base em vendas <b>${d.baseMeta === 'todos' ? 'totais' : 'comissionadas'}</b>, mas o filtro atual mostra "${esc($('#f-tipo').selectedOptions[0].text)}".</div>`);
   }
 
+  marcaAtualizacao('dash-atualizado', d.atualizadoEm, 'Última gravação de vendas (planilha, webhook ou ERP)');
   const { R, vendas, rotulo } = calcula(d, filtros);
   const ultImp = d.importados.at(-1);
 
@@ -1239,6 +1413,7 @@ async function montaRelatorio() {
 
 async function previaRelatorio() {
   try {
+    dadosMes($('#r-mes').value || mesAtual()).then(d => marcaAtualizacao('rel-atualizado', d.atualizadoEm, 'Última gravação de vendas')).catch(() => {});
     const { html } = await montaRelatorio();
     $('#r-previa').innerHTML = html.replace('<div class="grafico-print" data-grafico="1"></div>', '<p class="muted pequeno">(gráfico de evolução incluído na impressão)</p>');
   } catch (e) { msg($('#r-previa'), 'erro', e.message); }
@@ -1282,7 +1457,7 @@ const COR_DEVOL = '#ef1a2d', COR_VISIT = '#0072bc';
 
 carregadores.resumo = async () => {
   $('#rz-ini').value = rz.ini; $('#rz-fim').value = rz.fim;
-  $('#rz-buscar').classList.toggle('oculto', !temNivel('lider'));
+  $('#rz-buscar').classList.toggle('oculto', !temNivel('admin'));
   $$('#rz-atalhos [data-rz]').forEach(b => b.classList.toggle('ativo', b.dataset.rz === rz.atalho));
   let d;
   try { d = await api(`/api/erp/painel?inicio=${rz.ini}&fim=${rz.fim}`); }
@@ -1299,7 +1474,7 @@ function renderResumo(d) {
     ? `<div class="msg info aviso-restrito">Você está vendo apenas as vendas de <b>${esc(d.restrito.vendedor)}</b>.</div>`
     : '<div class="msg info aviso-restrito">Seu usuário ainda não está vinculado a um vendedor. Peça ao administrador para fazer o vínculo.</div>';
   else if (!d.erp) aviso.innerHTML = '<div class="msg info">A conexão com o banco do ERP ainda não foi configurada no servidor.</div>';
-  else if (!d.sincronizado.dias) aviso.innerHTML = `<div class="msg info">Ainda não há dados do ERP para ${esc(periodoTxt)}.${temNivel('lider') ? ' Clique em "Buscar do ERP".' : ''}</div>`;
+  else if (!d.sincronizado.dias) aviso.innerHTML = `<div class="msg info">Ainda não há dados do ERP para ${esc(periodoTxt)}.${temNivel('admin') ? ' Clique em "Buscar do ERP".' : ''}</div>`;
 
   const kpis = [
     ['Loja · faturamento líquido', brl(k.liquido), `vendas ${brlCurto(k.vendas)} · devoluções ${brlCurto(k.devolucoes)}`],
@@ -1363,6 +1538,7 @@ function renderResumo(d) {
     ${d.porVendedor.map(v => `<tr><td>${esc(v.nome)}</td><td class="num"><b>${num2(v.valor)}</b></td><td class="num">${pct(k.vendas ? v.valor / k.vendas : 0)}</td><td class="num">${inteiro(v.atendimentos)}</td><td class="num">${v.ticketMedio ? num2(v.ticketMedio) : '–'}</td><td class="num">${inteiro(v.qtd)}</td></tr>`).join('')}</tbody>
     <tfoot><tr><td>Total</td><td class="num">${num2(k.vendas)}</td><td class="num">100%</td><td class="num">${inteiro(k.atendimentos)}</td><td class="num">${k.ticketMedio ? num2(k.ticketMedio) : '–'}</td><td class="num">${inteiro(k.itens)}</td></tr></tfoot></table>`
     : '<p class="muted">Sem vendas no período.</p>';
+  marcaAtualizacao('rz-atualizado', d.sincronizado.quando, 'Última busca no ERP dos dias do período');
   $('#rz-rodape').textContent = d.sincronizado.quando ? `Dados do ERP buscados em ${d.sincronizado.quando.replace(/^(\d{4})-(\d\d)-(\d\d)/, '$3/$2/$1')}.` : '';
 }
 
@@ -1411,17 +1587,36 @@ async function consultaPagamentos(forcar = false) {
   const n = ++pgPedido;
   msg($('#pg-aviso'), 'info', 'Consultando o ERP…');
   try {
-    const q = `inicio=${pg.ini}&fim=${pg.fim}&estab=${[...pg.estabs].join(',')}${forcar ? '&novo=1' : ''}`;
-    const d = await api('/api/erp/pagamentos?' + q);
+    const estab = [...pg.estabs].join(',');
+    const url = (ini, fim) => `/api/erp/pagamentos?inicio=${ini}&fim=${fim}&estab=${estab}${forcar ? '&novo=1' : ''}`;
+    const [aIni, aFim] = periodoAnoAnterior(pg.ini, pg.fim);
+    // o ano anterior é buscado junto; se falhar, o painel atual aparece e o comparativo mostra o motivo
+    const [d, ant] = await Promise.all([
+      api(url(pg.ini, pg.fim)),
+      api(url(aIni, aFim)).catch(e => ({ erro: e.message, inicio: aIni, fim: aFim })),
+    ]);
     if (n !== pgPedido) return; // chegou uma consulta mais nova
     pg.dados = d;
+    pg.anterior = ant;
     $('#pg-aviso').innerHTML = '';
     renderPagamentos();
   } catch (e) { if (n === pgPedido) msg($('#pg-aviso'), 'erro', e.message); }
 }
-function agrupaPagamentos() {
+/**
+ * Mesmo período no ano anterior: dia → mesmo dia, mês → mesmo mês, e assim por diante.
+ * 29/02 vira 28/02; se o fim é o último dia do mês, vira o último dia do mesmo mês no ano anterior.
+ */
+function menosUmAno(iso, fimDeMes = false) {
+  const [a, m, d] = iso.split('-').map(Number);
+  const ultimo = (ano, mes) => new Date(ano, mes, 0).getDate();
+  const dia = fimDeMes && d === ultimo(a, m) ? ultimo(a - 1, m) : Math.min(d, ultimo(a - 1, m));
+  return `${a - 1}-${String(m).padStart(2, '0')}-${String(dia).padStart(2, '0')}`;
+}
+const periodoAnoAnterior = (ini, fim) => [menosUmAno(ini), menosUmAno(fim, true)];
+
+function agrupaPagamentos(dados = pg.dados) {
   const k = pg.agrupar, m = new Map();
-  for (const l of pg.dados.linhas) {
+  for (const l of dados.linhas) {
     const x = m.get(l[k]) || { nome: l[k], valor: 0, vendas: 0 };
     x.valor += l.valor; x.vendas += l.vendas; m.set(l[k], x);
   }
@@ -1445,10 +1640,48 @@ function renderPagamentos() {
     <tbody>${itens.map(x => `<tr><td>${esc(x.nome)}</td><td class="num"><b>${brl(x.valor)}</b></td><td class="num">${pct(total ? x.valor / total : 0)}</td><td class="num">${inteiro(x.vendas)}</td></tr>`).join('')}</tbody>
     <tfoot><tr><td>Total</td><td class="num">${brl(total)}</td><td class="num">100%</td><td class="num">${inteiro(vendas)}</td></tr></tfoot></table>`
     : '<p class="muted">Sem vendas no período e estabelecimentos escolhidos.</p>';
+  renderComparativo(itens, total, vendas);
+  marcaAtualizacao('pg-atualizado', pg.dados.consultadoEm, pg.dados.publicado ? 'Dados publicados' : 'Consulta ao ERP');
   $('#pg-rodape').textContent = pg.dados.publicado
     ? `Dados do ERP publicados em ${new Date(pg.dados.consultadoEm).toLocaleString('pt-BR')}, de ${dataBR(pg.dados.publicado.inicio)} a ${dataBR(pg.dados.publicado.fim)}.`
     : `Consulta direta ao ERP (view VWCRISTAIS_VENDAS, valor faturado) em ${new Date(pg.dados.consultadoEm).toLocaleString('pt-BR')}. Os resultados ficam guardados por 5 minutos; "Atualizar" consulta de novo.`;
 }
+/** Variação em %: "—" quando não havia base no ano anterior. */
+function variacao(atual, ant) {
+  if (!ant) return atual ? '<span class="muted">novo</span>' : '<span class="muted">—</span>';
+  const v = (atual - ant) / Math.abs(ant);
+  const txt = (v > 0 ? '+' : '') + pct(v);
+  return `<span class="${v > 0.0005 ? 'var-pos' : v < -0.0005 ? 'var-neg' : 'muted'}">${v > 0.0005 ? '▲ ' : v < -0.0005 ? '▼ ' : ''}${txt}</span>`;
+}
+function renderComparativo(itens, total, vendas) {
+  const A = pg.anterior;
+  const rotuloAnt = A ? `${dataBR(A.inicio)} a ${dataBR(A.fim)}` : '';
+  const fmt = (i, f) => (i === f ? dataBR(i) : `${dataBR(i)} a ${dataBR(f)}`);
+  $('#pg-comp-periodo').textContent = A ? `${fmt(pg.dados.inicio, pg.dados.fim)} × ${fmt(A.inicio, A.fim)}` : '';
+  if (!A || A.erro) {
+    $('#pg-comp-kpis').innerHTML = '';
+    $('#pg-comp-tab').innerHTML = `<p class="muted">Sem dados do ano anterior (${esc(rotuloAnt)}). ${esc(A ? A.erro : '')}</p>`;
+    return;
+  }
+  const itensAnt = agrupaPagamentos(A);
+  const totalAnt = itensAnt.reduce((s, x) => s + x.valor, 0), vendasAnt = A.totalVendas;
+  const ticket = vendas ? total / vendas : 0, ticketAnt = vendasAnt ? totalAnt / vendasAnt : 0;
+  $('#pg-comp-kpis').innerHTML = [
+    ['Venda líquida', brl(total), brl(totalAnt), variacao(total, totalAnt)],
+    ['Vendas', inteiro(vendas), inteiro(vendasAnt), variacao(vendas, vendasAnt)],
+    ['Ticket médio', brl(ticket), brl(ticketAnt), variacao(ticket, ticketAnt)],
+  ].map(([r, a, b, v]) => `<div class="item"><div class="rotulo">${r}</div><div class="atual">${a}</div><div class="ant">ano anterior ${b}</div><div class="pequeno">${v}</div></div>`).join('');
+  // une as formas dos dois períodos (uma forma pode existir só em um deles)
+  const antDe = new Map(itensAnt.map(x => [x.nome, x.valor]));
+  const linhas = itens.map(x => ({ nome: x.nome, atual: x.valor, ant: antDe.get(x.nome) || 0 }));
+  for (const x of itensAnt) if (!itens.some(y => y.nome === x.nome)) linhas.push({ nome: x.nome, atual: 0, ant: x.valor });
+  pg.comparativo = { linhas, total, totalAnt };
+  $('#pg-comp-tab').innerHTML = linhas.length ? `<table><thead><tr><th>${pg.agrupar === 'meio' ? 'Meio' : 'Condição'}</th><th class="num">Atual</th><th class="num">Ano anterior</th><th class="num" title="Variação sobre o ano anterior; passe o mouse para ver a diferença em reais">Var.</th></tr></thead>
+    <tbody>${linhas.map(l => `<tr><td>${esc(l.nome)}</td><td class="num"><b>${brl(l.atual)}</b></td><td class="num">${brl(l.ant)}</td><td class="num" title="Diferença: ${esc(brl(l.atual - l.ant))}">${variacao(l.atual, l.ant)}</td></tr>`).join('')}</tbody>
+    <tfoot><tr><td>Total</td><td class="num">${brl(total)}</td><td class="num">${brl(totalAnt)}</td><td class="num" title="Diferença: ${esc(brl(total - totalAnt))}">${variacao(total, totalAnt)}</td></tr></tfoot></table>`
+    : '<p class="muted">Sem vendas nos dois períodos.</p>';
+}
+
 function pgPeriodo(ini, fim, atalho = null) { pg.ini = ini; pg.fim = fim < ini ? ini : fim; pg.atalho = atalho; carregadores.pagamentos(); }
 $$('#pg-atalhos [data-pg]').forEach(b => b.onclick = () => {
   const h = hoje(), a = b.dataset.pg;
@@ -1465,11 +1698,123 @@ $('#pg-csv').onclick = () => {
   if (!pg.dados) return;
   const itens = agrupaPagamentos(), total = itens.reduce((s, x) => s + x.valor, 0);
   const cel = v => `"${String(v).replace(/"/g, '""')}"`;
-  const linhas = [[pg.agrupar === 'meio' ? 'Meio de pagamento' : 'Condição de pagamento', 'Venda líquida', '%', 'Vendas'].map(cel).join(';'),
-    ...itens.map(x => [cel(x.nome), num2(x.valor), (total ? x.valor / total * 100 : 0).toLocaleString('pt-BR', { maximumFractionDigits: 2 }), x.vendas].join(';'))];
+  const comp = pg.anterior && !pg.anterior.erro ? pg.comparativo : null;
+  const antDe = new Map(comp ? comp.linhas.map(l => [l.nome, l.ant]) : []);
+  const linhas = [[pg.agrupar === 'meio' ? 'Meio de pagamento' : 'Condição de pagamento', 'Venda líquida', '%', 'Vendas',
+    ...(comp ? [`Ano anterior (${dataBR(pg.anterior.inicio)} a ${dataBR(pg.anterior.fim)})`, 'Variação %'] : [])].map(cel).join(';'),
+    ...itens.map(x => [cel(x.nome), num2(x.valor), (total ? x.valor / total * 100 : 0).toLocaleString('pt-BR', { maximumFractionDigits: 2 }), x.vendas,
+      ...(comp ? [num2(antDe.get(x.nome) || 0), antDe.get(x.nome) ? ((x.valor - antDe.get(x.nome)) / Math.abs(antDe.get(x.nome)) * 100).toLocaleString('pt-BR', { maximumFractionDigits: 2 }) : ''] : [])].join(';'))];
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob(['﻿' + linhas.join('\r\n')], { type: 'text/csv;charset=utf-8' }));
   a.download = `formas-pagamento-${pg.dados.inicio}-a-${pg.dados.fim}.csv`;
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+
+// ================= INGRESSOS (ERP) =================
+const ig = { ini: hoje().slice(0, 8) + '01', fim: hoje(), atalho: 'mes', medida: 'quantidade', dados: null, anterior: null, linhas: [] };
+const ehCortesia = x => x.quantidade > 0 && x.valor / x.quantidade < 1; // cortesias saem a R$ 0,01
+carregadores.ingressos = async () => {
+  $('#ig-ini').value = ig.ini; $('#ig-fim').value = ig.fim; $('#ig-medida').value = ig.medida;
+  $$('#ig-atalhos [data-ig]').forEach(b => b.classList.toggle('ativo', b.dataset.ig === ig.atalho));
+  await consultaIngressos();
+};
+let igPedido = 0;
+async function consultaIngressos(forcar = false) {
+  const n = ++igPedido;
+  msg($('#ig-aviso'), 'info', 'Consultando o ERP…');
+  const url = (ini, fim) => `/api/erp/ingressos?inicio=${ini}&fim=${fim}${forcar ? '&novo=1' : ''}`;
+  const [aIni, aFim] = periodoAnoAnterior(ig.ini, ig.fim);
+  try {
+    const [d, ant] = await Promise.all([
+      api(url(ig.ini, ig.fim)),
+      api(url(aIni, aFim)).catch(e => ({ erro: e.message, inicio: aIni, fim: aFim, linhas: [] })),
+    ]);
+    if (n !== igPedido) return;
+    ig.dados = d; ig.anterior = ant;
+    $('#ig-aviso').innerHTML = ant.erro ? `<div class="msg info">Sem dados do ano anterior (${dataBR(aIni)} a ${dataBR(aFim)}): ${esc(ant.erro)}</div>` : '';
+    renderIngressos();
+  } catch (e) { if (n === igPedido) msg($('#ig-aviso'), 'erro', e.message); }
+}
+function renderIngressos() {
+  const d = ig.dados, A = ig.anterior, m = ig.medida;
+  const soma = (l, k) => l.reduce((s, x) => s + x[k], 0);
+  const tot = { q: soma(d.linhas, 'quantidade'), v: soma(d.linhas, 'valor') };
+  const totA = { q: soma(A.linhas, 'quantidade'), v: soma(A.linhas, 'valor') };
+  const pagos = l => l.filter(x => !ehCortesia(x)), cort = l => soma(l.filter(ehCortesia), 'quantidade');
+  const precoMedio = l => { const p = pagos(l), q = soma(p, 'quantidade'); return q ? soma(p, 'valor') / q : 0; };
+  const semAnt = !!A.erro;
+  const kpi = (rotulo, atual, ant, fmt, extra = '') => `<div class="kpi"><div class="rotulo">${rotulo}</div><div class="valor">${fmt(atual)}</div>
+    <div class="sub">${semAnt ? 'ano anterior indisponível' : `ano anterior ${esc(fmt(ant))} · ${variacao(atual, ant)}`}${extra}</div></div>`;
+  $('#ig-kpis').innerHTML = [
+    kpi('Ingressos', tot.q, totA.q, inteiro),
+    kpi('Faturamento da bilheteria', tot.v, totA.v, brl),
+    kpi('Preço médio do ingresso pago', precoMedio(d.linhas), precoMedio(A.linhas), brl, '<br><span class="muted">sem cortesias</span>'),
+    kpi('Cortesias', cort(d.linhas), cort(A.linhas), inteiro, `<br><span class="muted">${pct(tot.q ? cort(d.linhas) / tot.q : 0)} dos ingressos</span>`),
+  ].join('');
+
+  // une os tipos dos dois períodos; participação = tipo ÷ total do período, na medida escolhida
+  const k = m === 'valor' ? 'valor' : 'quantidade', T = m === 'valor' ? tot.v : tot.q, TA = m === 'valor' ? totA.v : totA.q;
+  const antDe = new Map(A.linhas.map(x => [x.tipo, x[k]]));
+  const linhas = [...d.linhas].sort((a, b) => b[k] - a[k]).map(x => ({ tipo: x.tipo, atual: x[k], ant: antDe.get(x.tipo) || 0 }));
+  for (const x of [...A.linhas].sort((a, b) => b[k] - a[k])) if (!d.linhas.some(y => y.tipo === x.tipo)) linhas.push({ tipo: x.tipo, atual: 0, ant: x[k] });
+  linhas.forEach(l => { l.part = T ? l.atual / T : 0; l.partAnt = TA ? l.ant / TA : 0; });
+  ig.linhas = linhas; ig.totais = { T, TA };
+  const fmt = m === 'valor' ? brl : inteiro;
+  const fmtP = (a, b) => (a === b ? dataBR(a) : `${dataBR(a)} a ${dataBR(b)}`);
+  $('#ig-periodos').textContent = `${fmtP(d.inicio, d.fim)} × ${fmtP(A.inicio, A.fim)}`;
+
+  // gráfico: participação atual × ano anterior por tipo
+  const nomes = linhas.map(l => l.tipo);
+  $('#ig-legenda').innerHTML = `<span><i style="background:${COR.real}"></i>${esc(fmtP(d.inicio, d.fim))}</span><span><i style="background:${COR.ideal}"></i>ano anterior</span>`;
+  $('#ig-wrap').style.height = Math.max(200, linhas.length * 34 + 50) + 'px';
+  grafico('ig-g', {
+    type: 'bar',
+    data: { labels: nomes, datasets: [
+      { label: 'Atual', data: linhas.map(l => l.part * 100), backgroundColor: COR.real, borderRadius: 3, barThickness: 11 },
+      { label: 'Ano anterior', data: linhas.map(l => l.partAnt * 100), backgroundColor: COR.ideal, borderRadius: 3, barThickness: 11 },
+    ] },
+    options: {
+      indexAxis: 'y', maintainAspectRatio: false,
+      scales: { x: { beginAtZero: true, ticks: { callback: v => v + '%' }, grid: { color: '#ece9e4' }, border: { display: false } },
+        y: { grid: { display: false }, ticks: { autoSkip: false, callback(v) { const l = this.getLabelForValue(v); return l.length > 30 ? l.slice(0, 29) + '…' : l; } } } },
+      plugins: { tooltip: { callbacks: { label: c => {
+        const l = linhas[c.dataIndex], atual = c.datasetIndex === 0;
+        return ` ${c.dataset.label}: ${pct(atual ? l.part : l.partAnt)} · ${fmt(atual ? l.atual : l.ant)}`;
+      } } } },
+    },
+  });
+
+  const rot = m === 'valor' ? 'Valor' : 'Ingressos';
+  $('#ig-tab').innerHTML = linhas.length ? `<table><thead><tr><th>Tipo de ingresso</th><th class="num">${rot}</th><th class="num">Part.</th><th class="num">Ano anterior</th><th class="num">Part.</th><th class="num" title="Variação sobre o ano anterior">Var.</th></tr></thead>
+    <tbody>${linhas.map(l => `<tr><td>${esc(l.tipo)}</td><td class="num"><b>${fmt(l.atual)}</b></td><td class="num">${pct(l.part)}</td><td class="num">${fmt(l.ant)}</td><td class="num">${pct(l.partAnt)}</td><td class="num" title="Diferença: ${esc(fmt(l.atual - l.ant))}">${semAnt ? '–' : variacao(l.atual, l.ant)}</td></tr>`).join('')}</tbody>
+    <tfoot><tr><td>Total</td><td class="num">${fmt(T)}</td><td class="num">100%</td><td class="num">${fmt(TA)}</td><td class="num">${TA ? '100%' : '–'}</td><td class="num">${semAnt ? '–' : variacao(T, TA)}</td></tr></tfoot></table>`
+    : '<p class="muted">Sem ingressos vendidos nos dois períodos.</p>';
+  marcaAtualizacao('ig-atualizado', d.consultadoEm, d.publicado ? 'Dados publicados' : 'Consulta ao ERP');
+  $('#ig-rodape').textContent = d.publicado
+    ? `Dados do ERP publicados em ${new Date(d.consultadoEm).toLocaleString('pt-BR')}, de ${dataBR(d.publicado.inicio)} a ${dataBR(d.publicado.fim)}.`
+    : `Consulta direta ao ERP (produtos da característica INGRESSOS, valor líquido) em ${new Date(d.consultadoEm).toLocaleString('pt-BR')}. Cortesias = ingressos a menos de R$ 1,00. Os resultados ficam guardados por 5 minutos; "Atualizar" consulta de novo.`;
+}
+function igPeriodo(ini, fim, atalho = null) { ig.ini = ini; ig.fim = fim < ini ? ini : fim; ig.atalho = atalho; carregadores.ingressos(); }
+$$('#ig-atalhos [data-ig]').forEach(b => b.onclick = () => {
+  const h = hoje(), a = b.dataset.ig;
+  if (a === 'hoje') igPeriodo(h, h, a);
+  if (a === 'mes') igPeriodo(h.slice(0, 8) + '01', h, a);
+  if (a === 'mes-1') { const fimAnt = somaDias(h.slice(0, 8) + '01', -1); igPeriodo(fimAnt.slice(0, 8) + '01', fimAnt, a); }
+  if (a === 'ano') igPeriodo(h.slice(0, 5) + '01-01', h, a);
+});
+$('#ig-ini').onchange = e => igPeriodo(e.target.value || hoje(), $('#ig-fim').value || e.target.value);
+$('#ig-fim').onchange = e => igPeriodo($('#ig-ini').value || e.target.value, e.target.value || hoje());
+$('#ig-medida').onchange = e => { ig.medida = e.target.value; if (ig.dados) renderIngressos(); };
+$('#ig-atualizar').onclick = () => consultaIngressos(true);
+$('#ig-csv').onclick = () => {
+  if (!ig.dados) return;
+  const cel = v => `"${String(v).replace(/"/g, '""')}"`, n = v => (Number(v) || 0).toLocaleString('pt-BR', { maximumFractionDigits: 2 });
+  const A = ig.anterior, rot = ig.medida === 'valor' ? 'Valor (R$)' : 'Ingressos';
+  const linhas = [['Tipo de ingresso', `${rot} ${dataBR(ig.dados.inicio)} a ${dataBR(ig.dados.fim)}`, 'Participação %', `${rot} ${dataBR(A.inicio)} a ${dataBR(A.fim)}`, 'Participação ano anterior %', 'Variação %'].map(cel).join(';'),
+    ...ig.linhas.map(l => [cel(l.tipo), n(l.atual), n(l.part * 100), n(l.ant), n(l.partAnt * 100), l.ant ? n((l.atual - l.ant) / Math.abs(l.ant) * 100) : ''].join(';'))];
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['﻿' + linhas.join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+  a.download = `ingressos-${ig.dados.inicio}-a-${ig.dados.fim}.csv`;
   a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 };
 
