@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zj9bKBh/k/3BaviFHFIeMMBkbnsjUZL4IxW9La+Zs70=' 'sha256-Ci/WMVpMEXJ4ajfrs0lIDUKxuml/OoEQ3AWGGRihDR4=' 'sha256-RO0U7LkJcmbCoVprjvdutzhg2inA3zduZgNHCiTtsBY='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zj9bKBh/k/3BaviFHFIeMMBkbnsjUZL4IxW9La+Zs70=' 'sha256-RfI0UHVw0OJaaAKR2rgRSEidlK4PRu39ZR8Dqrn29xQ=' 'sha256-tLhnyQ/MEb12MAV2zLSor4Ki4WfUf5TG6r6XAEUTb3E='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -134,7 +134,7 @@ main { padding: 20px; max-width: 1440px; margin: 0 auto; }
 .ponto { width: 10px; height: 10px; border-radius: 3px; display: inline-block; flex: none; }
 .barra { height: 10px; background: var(--grade); border-radius: 99px; overflow: hidden; position: relative; }
 .barra > span { display: block; height: 100%; border-radius: 99px; }
-.barra .proj { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--texto); opacity: .55; }
+.barra .proj { position: absolute; top: -3px; bottom: -3px; width: 2px; background: #fff; box-shadow: 0 0 0 1px var(--texto); }
 .meta-linha .detalhe { font-size: 12px; color: var(--texto-3); margin-top: 4px; display: flex; gap: 14px; flex-wrap: wrap; }
 .status { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 650; }
 .status.bom { color: var(--bom); } .status.alerta { color: var(--alerta); } .status.critico { color: var(--critico); }
@@ -144,7 +144,7 @@ main { padding: 20px; max-width: 1440px; margin: 0 auto; }
 .dezena .real { font-size: 22px; font-weight: 400; margin-bottom: 10px; }
 .etiqueta { font-size: 11px; padding: 2px 8px; border-radius: 99px; background: var(--fundo); color: var(--texto-2); font-weight: 600; }
 .etiqueta.andamento { background: #eef4fc; color: #1b4f8f; }
-.mini { display: grid; grid-template-columns: 120px 1fr 56px; gap: 8px; align-items: center; font-size: 12px; margin: 6px 0; }
+.mini { display: grid; grid-template-columns: 120px 1fr 78px; gap: 8px; align-items: center; font-size: 12px; margin: 6px 0; }
 .mini .barra { height: 8px; }
 
 /* --- gráficos --- */
@@ -483,7 +483,14 @@ body.modo-tv:not(.tv-mouse), body.modo-tv:not(.tv-mouse) * { cursor: none !impor
 
     <section data-pagina="dashboard" class="oculto">
       <div class="filtros">
-        <label>Mês <input type="month" id="f-mes"></label>
+        <label>Data inicial <input type="date" id="f-ini"></label>
+        <label>Data final <input type="date" id="f-fim"></label>
+        <span class="atalhos" id="f-atalhos">
+          <button type="button" data-fp="hoje">Hoje</button>
+          <button type="button" data-fp="mes">Mês atual</button>
+          <button type="button" data-fp="mes-1">Mês passado</button>
+          <button type="button" data-fp="ano">Ano</button>
+        </span>
         <label>Seção <select id="f-secao"><option value="">Todas</option></select></label>
         <label>Setor <select id="f-setor"><option value="">Todos</option></select></label>
         <label id="lbl-f-depto" class="oculto">Departamento <select id="f-depto"><option value="">Todos</option></select></label>
@@ -504,11 +511,11 @@ body.modo-tv:not(.tv-mouse), body.modo-tv:not(.tv-mouse) * { cursor: none !impor
 
       <div class="grade g2">
         <div class="painel">
-          <div class="painel-cab"><h2>Metas do mês</h2><span class="muted pequeno" id="meta-escopo"></span></div>
+          <div class="painel-cab"><h2 id="metas-titulo">Metas do mês</h2><span class="muted pequeno" id="meta-escopo"></span></div>
           <div id="metas-mes" class="metas-lista"></div>
         </div>
         <div class="painel">
-          <div class="painel-cab"><h2>Acumulado × metas</h2><span class="muted pequeno">linhas tracejadas = meta acumulada por dezena</span></div>
+          <div class="painel-cab"><h2>Acumulado × metas</h2><span class="muted pequeno">linhas tracejadas = meta acumulada</span></div>
           <div class="legenda" id="leg-acum"></div>
           <div class="grafico"><canvas id="g-acum" aria-label="Vendas acumuladas no mês comparadas às metas"></canvas></div>
         </div>
@@ -522,7 +529,7 @@ body.modo-tv:not(.tv-mouse), body.modo-tv:not(.tv-mouse) * { cursor: none !impor
       </div>
 
       <div class="painel">
-        <div class="painel-cab"><h2>Vendas por dia</h2><span class="muted pequeno" id="dia-sub"></span></div>
+        <div class="painel-cab"><h2 id="dia-titulo">Vendas por dia</h2><span class="muted pequeno" id="dia-sub"></span></div>
         <div class="grafico"><canvas id="g-dia" aria-label="Vendas por dia"></canvas></div>
       </div>
 
@@ -840,7 +847,8 @@ body.modo-tv:not(.tv-mouse), body.modo-tv:not(.tv-mouse) * { cursor: none !impor
     if (propria && propria.mensal) return { ...propria, origem: 'propria' };
     const g = metas.GERAL;
     if (temMetaVendedor(metas) || !g || !g.mensal || !g.vendedores) return null;
-    return { mensal: div(g.mensal, g.vendedores), dezenas: g.dezenas.map(d => d && div(d, g.vendedores)), origem: 'media', divisor: g.vendedores };
+    return { mensal: div(g.mensal, g.vendedores), dezenas: g.dezenas.map(d => d && div(d, g.vendedores)), origem: 'media', divisor: g.vendedores,
+      ...(g.diaria ? { diaria: Object.fromEntries(NIVEIS.map(n => [n, g.diaria[n].map(v => v / g.vendedores)])) } : {}) };
   }
 
   /** Meta a usar conforme os filtros (vendedor > setor > seção > geral). */
@@ -856,14 +864,14 @@ body.modo-tv:not(.tv-mouse), body.modo-tv:not(.tv-mouse) * { cursor: none !impor
   }
 
   /** Acompanhamento de metas de cada vendedor (quem vendeu ou tem meta no mês). */
-  function acompanhaVendedores({ vendas, metas, mes, diasNoMes, ultimoDia }) {
+  function acompanhaVendedores({ vendas, metas, mes, diasNoMes, ultimoDia, periodo }) {
     const nomes = new Set(vendas.map(v => v.vendedor));
     for (const k of Object.keys(metas)) if (k.startsWith('vendedor:')) nomes.add(k.slice(9));
     const out = [];
     for (const nome of nomes) {
       const meta = metaVendedor(metas, nome);
       if (!meta) continue;
-      out.push({ nome, origem: meta.origem, ...resumo({ vendas: vendas.filter(v => v.vendedor === nome), meta, mes, diasNoMes, ultimoDia }) });
+      out.push({ nome, origem: meta.origem, ...resumo({ vendas: vendas.filter(v => v.vendedor === nome), meta, mes, diasNoMes, ultimoDia, periodo }) });
     }
     return out.sort((a, b) => b.total - a.total);
   }
@@ -879,7 +887,8 @@ body.modo-tv:not(.tv-mouse), body.modo-tv:not(.tv-mouse) * { cursor: none !impor
    * meta: { mensal:{base..}, dezenas:[{..},{..},{..}], vendedores } | null
    * ultimoDia: último dia (1..31) com dados importados no mês
    */
-  function resumo({ vendas, meta, mes, diasNoMes, ultimoDia }) {
+  function resumo({ vendas, meta, mes, diasNoMes, ultimoDia, periodo }) {
+    if (periodo) return resumoPeriodo({ vendas, meta, periodo });
     const porDia = Array(diasNoMes).fill(0);
     for (const v of vendas) porDia[Number(v.data.slice(8, 10)) - 1] += v.valor;
     const acumulado = [];
@@ -948,6 +957,53 @@ body.modo-tv:not(.tv-mouse), body.modo-tv:not(.tv-mouse) * { cursor: none !impor
     };
   }
 
+  const diasDoMes = mes => new Date(Number(mes.slice(0, 4)), Number(mes.slice(5, 7)), 0).getDate();
+
+  /** Meta de cada dia da lista (datas AAAA-MM-DD do mesmo mês): meta da dezena ÷ dias da dezena. */
+  function metaDosDias(meta, dias) {
+    const out = {};
+    for (const n of NIVEIS) {
+      out[n] = dias.map(dt => {
+        const fimMes = diasDoMes(dt), dz = dezenaDoDia(Number(dt.slice(8, 10))), [a, b] = faixaDezena(dz, fimMes);
+        const md = meta.dezenas && meta.dezenas[dz - 1];
+        return md ? (md[n] || 0) / (b - a + 1) : ((meta.mensal || {})[n] || 0) / fimMes;
+      });
+    }
+    return out;
+  }
+
+  /**
+   * Resumo de um período qualquer (dias soltos ou vários meses), no mesmo formato do resumo do mês, sem dezenas.
+   * periodo: { dias: [AAAA-MM-DD...], decorridos: nº de dias até o último com dados, encerrado }
+   * meta: { mensal: soma dos dias, diaria: { base: [por dia]... } } | null
+   */
+  function resumoPeriodo({ vendas, meta, periodo }) {
+    const { dias, decorridos, encerrado } = periodo;
+    const idx = new Map(dias.map((d, i) => [d, i]));
+    const porDia = Array(dias.length).fill(0);
+    for (const v of vendas) if (idx.has(v.data)) porDia[idx.get(v.data)] += v.valor;
+    const acumulado = [];
+    porDia.reduce((s, v, i) => (acumulado[i] = r2(s + v)), 0);
+    const total = r2(porDia.reduce((a, b) => a + b, 0));
+    const restantes = Math.max(0, dias.length - decorridos);
+    const projecao = decorridos ? r2((total / decorridos) * dias.length) : 0;
+    const curvas = {};
+    if (meta && meta.diaria) for (const n of NIVEIS) { let acc = 0; curvas[n] = meta.diaria[n].map(v => r2(acc += v)); }
+    return {
+      periodo: true, encerrado, dias, diasNoMes: dias.length, total, porDia: porDia.map(r2), acumulado, decorridos, restantes, projecao,
+      mediaDia: decorridos ? r2(total / decorridos) : 0,
+      niveis: meta && meta.mensal ? NIVEIS.map(n => {
+        const alvo = meta.mensal[n] || 0, falta = r2(Math.max(0, alvo - total));
+        return {
+          nivel: n, nome: NOMES[n], alvo, pct: alvo ? total / alvo : 0, falta, porDia: restantes ? r2(falta / restantes) : 0,
+          projecaoPct: alvo ? projecao / alvo : 0, encerrado, semProjecao: !restantes,
+        };
+      }) : [],
+      dezenas: [], curvas,
+      porSetor: soma(vendas, 'setor'), porVendedor: soma(vendas, 'vendedor'), porSecao: soma(vendas, 'secao'),
+    };
+  }
+
   function div(o, q) {
     const r = {};
     for (const n of NIVEIS) r[n] = r2((o[n] || 0) / q);
@@ -974,7 +1030,7 @@ body.modo-tv:not(.tv-mouse), body.modo-tv:not(.tv-mouse) * { cursor: none !impor
     return a;
   }
 
-  return { NIVEIS, NOMES, filtra, escolheEscopo, temMetaVendedor, metaVendedor, resolveMeta, acompanhaVendedores, resumo, matriz, nivelAtingido, dezenaDoDia, faixaDezena, r2 };
+  return { NIVEIS, NOMES, filtra, escolheEscopo, temMetaVendedor, metaVendedor, resolveMeta, acompanhaVendedores, resumo, metaDosDias, matriz, nivelAtingido, dezenaDoDia, faixaDezena, r2 };
 });
 
 </script>
@@ -1322,26 +1378,109 @@ function calcula(d, f, vendasOverride, ultimoOverride) {
     else { meta = metaDoDepto(d.metas, f.depto); rotulo = meta ? 'Metas: departamento ' + f.depto : ''; }
   }
   const ultimo = ultimoOverride ?? ultimoDiaImportado(d);
-  const R = Calc.resumo({ vendas, meta, mes: d.mes, diasNoMes: d.diasNoMes, ultimoDia: ultimo });
+  const R = Calc.resumo({ vendas, meta, mes: d.mes, diasNoMes: d.diasNoMes, ultimoDia: ultimo, periodo: d.periodo });
   return { R, vendas, rotulo };
+}
+
+/** Percentual que falta para a meta (p = realizado ÷ meta). Meta batida: ✓ e quanto passou dela. */
+const pctFalta = p => (p >= 1 ? `✓ +${pct(p - 1)}` : 1 - p < 0.0005 ? '< 0,1%' : pct(1 - p));
+const fraseFalta = (n, encerrado) => (n.pct >= 1 ? `meta base atingida${n.pct - 1 >= 0.0005 ? ` · ${pct(n.pct - 1)} acima` : ''}` : `${encerrado ? 'faltaram' : 'faltam'} ${pctFalta(n.pct)} da meta base`);
+const dicaFalta = p => `Realizado: ${pct(p)} da meta`;
+/** Barra do que falta para a meta: diminui conforme as vendas entram; meta batida = barra verde cheia.
+ *  Traço = o que ainda deve faltar no fim do período, no ritmo atual (projeção). */
+function barraFalta(n, cor, { dica = '', traco = true } = {}) {
+  const falta = p => Math.min(100, Math.max(0, (1 - p) * 100)), batida = n.pct >= 1;
+  const comTraco = traco && !batida && !n.semProjecao && n.projecaoPct > 0;
+  const titulo = [dica, batida ? 'Meta atingida' : `Barra: falta ${pctFalta(n.pct)}`, dicaFalta(n.pct),
+    comTraco ? (n.projecaoPct >= 1 ? 'No ritmo atual, a meta será atingida' : `Traço: no ritmo atual, deve faltar ${pctFalta(n.projecaoPct)} no fim`) : ''].filter(Boolean).join(' · ');
+  return `<div class="barra" title="${esc(titulo)}"><span style="width:${batida ? 100 : falta(n.pct)}%;background:${batida ? 'var(--bom)' : cor}"></span>${
+    comTraco ? `<i class="proj" style="left:max(0px, calc(${falta(n.projecaoPct)}% - 1px))"></i>` : ''}</div>`;
 }
 
 function statusMeta(n) {
   if (n.pct >= 1) return { cls: 'bom', txt: '✓ Atingida' };
   if (n.encerrado) return { cls: 'critico', txt: '✕ Não atingida' };
+  if (n.semProjecao) return { cls: 'alerta', txt: '● Em andamento' }; // período que termina hoje: não há dias à frente para projetar
   if (n.projecaoPct >= 1) return { cls: 'bom', txt: '▲ No ritmo' };
   if (n.projecaoPct >= 0.9) return { cls: 'alerta', txt: '● Atenção' };
   return { cls: 'critico', txt: '▼ Abaixo do ritmo' };
 }
 
 // ================= DASHBOARD =================
-const filtros = { mes: mesAtual(), secao: '', setor: '', vendedor: '', tipo: null, depto: '' };
-let dashDados = null;
+const fimDoMes = m => `${m}-${String(new Date(Number(m.slice(0, 4)), Number(m.slice(5, 7)), 0).getDate()).padStart(2, '0')}`;
+const mesAntes = m => { const [a, n] = m.split('-').map(Number); return n === 1 ? `${a - 1}-12` : `${a}-${String(n - 1).padStart(2, '0')}`; };
+const filtros = {
+  ini: hoje().slice(0, 8) + '01', fim: hoje(), atalho: 'mes', secao: '', setor: '', vendedor: '', tipo: null, depto: '',
+  // mês do filtro: usado pelas outras abas e por quem abre o analítico já num mês
+  get mes() { return this.fim.slice(0, 7); },
+  set mes(m) { this.ini = m + '-01'; this.fim = m === mesAtual() ? hoje() : fimDoMes(m); this.atalho = m === mesAtual() ? 'mes' : m === mesAntes(mesAtual()) ? 'mes-1' : null; },
+};
+/** Datas de cada botão; refeitas a cada abertura para acompanhar o calendário. */
+function datasAtalho(a) {
+  const h = hoje(), ant = mesAntes(h.slice(0, 7));
+  return { hoje: [h, h], mes: [h.slice(0, 8) + '01', h], 'mes-1': [ant + '-01', fimDoMes(ant)], ano: [h.slice(0, 5) + '01-01', h] }[a];
+}
+/** Um mês fechado, ou o mês atual do dia 1 até hoje (ou depois): vale a meta do mês inteiro, com dezenas e projeção. */
+const periodoEhMes = (ini, fim) => ini.slice(0, 7) === fim.slice(0, 7) && ini.endsWith('-01') && (fim === fimDoMes(fim.slice(0, 7)) || (fim.slice(0, 7) === mesAtual() && fim >= hoje()));
+
+/**
+ * Junta os meses do período no mesmo formato de dadosMes, só com os dias escolhidos.
+ * A meta do período é a soma das metas diárias desses dias (meta da dezena ÷ dias da dezena).
+ */
+async function dadosPeriodo(ini, fim, forcar) {
+  const ultimo = await dadosMes(fim.slice(0, 7), forcar);
+  const meses = [...new Set([...ultimo.mesesComDados, fim.slice(0, 7)])].filter(m => m >= ini.slice(0, 7) && m <= fim.slice(0, 7)).sort();
+  const ds = await Promise.all(meses.map(m => (m === ultimo.mes ? ultimo : dadosMes(m, forcar))));
+  const dentro = x => x.data >= ini && x.data <= fim;
+  const partes = ds.map(d => ({
+    d, vendas: d.vendas.filter(dentro), importados: d.importados.filter(dentro),
+    dias: Array.from({ length: d.diasNoMes }, (_, i) => `${d.mes}-${String(i + 1).padStart(2, '0')}`).filter(x => x >= ini && x <= fim),
+  }));
+  const comDados = partes.filter(p => p.importados.length), base = comDados.length ? comDados : partes;
+  const dias = base.flatMap(p => p.dias), importados = base.flatMap(p => p.importados);
+  const ult = importados.length ? importados.at(-1).data : '';
+
+  // metas: só entram se existirem em todos os meses com vendas do período; senão a comparação ficaria errada
+  const semMeta = base.filter(p => !Object.keys(p.d.metas).length).map(p => p.d.mes);
+  const metas = {};
+  const juntaMetas = lista => { // lista: a meta de cada mês (ou null) na ordem de "base"
+    const porMes = base.map((p, i) => (lista[i] ? Calc.metaDosDias(lista[i], p.dias) : null));
+    const diaria = Object.fromEntries(Calc.NIVEIS.map(n => [n, base.flatMap((p, i) => (porMes[i] ? porMes[i][n] : p.dias.map(() => 0)))]));
+    const divisores = new Set(lista.filter(Boolean).map(m => m.vendedores || null));
+    return { mensal: Object.fromEntries(Calc.NIVEIS.map(n => [n, Calc.r2(diaria[n].reduce((a, b) => a + b, 0))])), diaria, dezenas: [null, null, null], vendedores: divisores.size === 1 ? [...divisores][0] : null };
+  };
+  if (!semMeta.length) {
+    for (const k of new Set(base.flatMap(p => Object.keys(p.d.metas)))) {
+      const lista = base.map(p => p.d.metas[k] || null);
+      // vendedor pode ter entrado no meio do período: a meta só é exigida nos meses em que ele vendeu
+      const exigida = p => !k.startsWith('vendedor:') || p.vendas.some(v => v.vendedor === k.slice(9));
+      if (base.some((p, i) => !lista[i] && exigida(p))) continue;
+      metas[k] = juntaMetas(lista);
+    }
+    if (metas.GERAL && base.every(p => p.d.metas.GERAL.composicao)) {
+      const solto = base.map(p => p.d.metas.GERAL.composicao.find(c => c.nome === SEM_DEPTO) || null);
+      metas.GERAL.composicao = solto.some(Boolean) ? [{ nome: SEM_DEPTO, ...juntaMetas(solto) }] : [];
+    }
+  }
+  const dep = ultimo.departamentos;
+  return {
+    ...ultimo, vendas: base.flatMap(p => p.vendas), importados, metas, semMeta,
+    departamentos: dep ? { ...dep, vendas: Object.fromEntries(dep.produto.map(n => [n, base.flatMap(p => (((p.d.departamentos || {}).vendas || {})[n] || []).filter(dentro))])) } : dep,
+    periodo: { dias, decorridos: dias.filter(x => x <= ult).length, encerrado: fim < hoje(), ini, fim, desde: comDados.length && dias[0] > ini ? dias[0] : null },
+  };
+}
+let dashDados = null, dashPedido = 0;
 
 carregadores.dashboard = async (forcar) => {
-  $('#f-mes').value = filtros.mes;
-  try { dashDados = await dadosMes(filtros.mes, forcar); }
-  catch (e) { return msg($('#dash-aviso'), 'erro', e.message); }
+  if (filtros.atalho) [filtros.ini, filtros.fim] = datasAtalho(filtros.atalho);
+  $('#f-ini').value = filtros.ini; $('#f-fim').value = filtros.fim;
+  $$('#f-atalhos [data-fp]').forEach(b => b.classList.toggle('ativo', b.dataset.fp === filtros.atalho));
+  const pedido = ++dashPedido;
+  try {
+    const d = periodoEhMes(filtros.ini, filtros.fim) ? await dadosMes(filtros.mes, forcar) : await dadosPeriodo(filtros.ini, filtros.fim, forcar);
+    if (pedido !== dashPedido) return; // o período foi trocado enquanto carregava
+    dashDados = d;
+  } catch (e) { return msg($('#dash-aviso'), 'erro', e.message); }
   if (!filtros.tipo) filtros.tipo = dashDados.baseMeta || 'comissionado';
   renderDashboard();
 };
@@ -1365,6 +1504,8 @@ function renderDashboard() {
   $('#f-tipo').value = filtros.tipo;
   $('#lbl-f-vendedor').classList.toggle('oculto', !!d.restrito);
 
+  const per = d.periodo;
+  const nomePer = per ? (per.ini === per.fim ? dataBR(per.ini) : `${dataBR(per.ini)} a ${dataBR(per.fim)}`) : '';
   const aviso = $('#dash-aviso');
   aviso.innerHTML = '';
   if (d.restrito) {
@@ -1372,11 +1513,14 @@ function renderDashboard() {
       ? `<div class="msg info aviso-restrito">Você está vendo apenas as vendas de <b>${esc(d.restrito.vendedor)}</b>.</div>`
       : `<div class="msg info aviso-restrito">Seu usuário ainda não está vinculado a um vendedor. Peça ao administrador para fazer o vínculo.</div>`;
   } else if (!d.importados.length) {
-    aviso.innerHTML = `<div class="msg info">Nenhum dado importado para ${esc(nomeMes(d.mes))}. ${temNivel('admin') ? 'Use "Importar dados" para carregar a planilha de cada dia.' : ''}</div>`;
+    aviso.innerHTML = `<div class="msg info">Nenhum dado importado para ${esc(per ? nomePer : nomeMes(d.mes))}. ${temNivel('admin') ? 'Use "Importar dados" para carregar a planilha de cada dia.' : ''}</div>`;
   }
   if (filtros.tipo !== d.baseMeta) {
     aviso.insertAdjacentHTML('beforeend', `<div class="msg info">Atenção: as metas estão cadastradas com base em vendas <b>${d.baseMeta === 'todos' ? 'totais' : 'comissionadas'}</b>, mas o filtro atual mostra "${esc($('#f-tipo').selectedOptions[0].text)}".</div>`);
   }
+
+  if (per && per.desde) aviso.insertAdjacentHTML('beforeend', `<div class="msg info">Não há vendas gravadas no sistema antes de ${esc(dataBR(per.desde))}: os números deste período começam nessa data.</div>`);
+  if (per && d.semMeta.length) aviso.insertAdjacentHTML('beforeend', `<div class="msg info">Sem metas cadastradas em ${esc(d.semMeta.map(nomeMes).join(', '))}: as metas não são mostradas neste período para não comparar com uma meta incompleta.</div>`);
 
   marcaAtualizacao('dash-atualizado', d.atualizadoEm, 'Última gravação de vendas (planilha, webhook ou ERP)');
   const { R, vendas, rotulo } = calcula(d, filtros);
@@ -1386,36 +1530,40 @@ function renderDashboard() {
   const base = R.niveis.find(n => n.nivel === 'base');
   const maiorProj = [...R.niveis].reverse().find(n => n.projecaoPct >= 1);
   const atingido = Calc.nivelAtingido(R.niveis);
-  const valorUltimo = ultImp ? R.porDia[Number(ultImp.data.slice(8, 10)) - 1] : 0;
+  const valorUltimo = ultImp ? R.porDia[per ? per.dias.indexOf(ultImp.data) : Number(ultImp.data.slice(8, 10)) - 1] : 0;
   $('#kpis').innerHTML = [
-    ['Realizado no mês', brl(R.total), base ? `${pct(base.pct)} da meta base${atingido ? ' · atingiu ' + atingido.nome.toLowerCase() : ''}` : 'sem meta cadastrada'],
-    ['Média por dia', brl(R.mediaDia), `dados até o dia ${R.decorridos} de ${R.diasNoMes} · ${d.importados.length} dia(s) importado(s)`],
-    ['Projeção do mês', brl(R.projecao), R.niveis.length ? (maiorProj ? 'no ritmo de bater a ' + maiorProj.nome.toLowerCase() : 'abaixo do ritmo da meta base') : 'média diária × dias do mês'],
+    [per ? (per.ini === per.fim ? 'Realizado no dia' : 'Realizado no período') : 'Realizado no mês', brl(R.total), base ? `${fraseFalta(base, per ? per.encerrado : R.restantes === 0)}${atingido && atingido.nivel !== 'base' ? ' · atingiu ' + atingido.nome.toLowerCase() : ''}` : 'sem meta cadastrada'],
+    ['Média por dia', brl(R.mediaDia), per ? `${R.decorridos} de ${R.diasNoMes} dia(s) do período · ${d.importados.length} importado(s)` : `dados até o dia ${R.decorridos} de ${R.diasNoMes} · ${d.importados.length} dia(s) importado(s)`],
+    per && !R.restantes ? [per.ini === per.fim ? 'Meta base do dia' : 'Meta base do período', base ? brl(base.alvo) : '–', base ? (base.falta ? `falta ${brl(base.falta)}` : 'atingida') : 'sem meta para este filtro']
+    : [per ? 'Projeção do período' : 'Projeção do mês', brl(R.projecao), R.niveis.length ? (maiorProj ? 'no ritmo de bater a ' + maiorProj.nome.toLowerCase() : 'abaixo do ritmo da meta base') : 'média diária × dias do ' + (per ? 'período' : 'mês')],
     ['Último dia importado', ultImp ? brl(valorUltimo) : '—', ultImp ? dataBR(ultImp.data) + (ultImp.origem ? ' · ' + ultImp.origem : '') : 'nenhum'],
   ].map(([r, v, s]) => `<div class="kpi"><div class="rotulo">${r}</div><div class="valor">${v}</div><div class="sub">${esc(s)}</div></div>`).join('');
 
   // Metas do mês
-  $('#meta-escopo').textContent = rotulo;
+  $('#metas-titulo').textContent = !per ? 'Metas do mês' : per.ini === per.fim ? 'Metas do dia' : 'Metas do período';
+  $('#meta-escopo').textContent = rotulo + (per && R.niveis.length ? ' · soma das metas diárias' : '');
+  $('#meta-escopo').title = per ? 'Meta de cada dia = meta da dezena ÷ dias da dezena' : '';
+  const mesFechado = !per && d.mes < mesAtual();
   $('#metas-mes').innerHTML = R.niveis.length ? R.niveis.map(n => {
-    const st = statusMeta(n);
+    const st = statusMeta(mesFechado ? { ...n, encerrado: true } : n);
     return `<div class="meta-linha">
       <div class="topo-linha"><span class="nome"><span class="ponto" style="background:${COR[n.nivel]}"></span>${n.nome} · ${brl(n.alvo)}</span>
-      <span><span class="status ${st.cls}">${st.txt}</span> <b class="num">${pct(n.pct)}</b></span></div>
-      <div class="barra" title="Barra: realizado · traço: projeção"><span style="width:${Math.min(100, n.pct * 100)}%;background:${COR[n.nivel]}"></span>
-        <i class="proj" style="left:calc(${Math.min(100, n.projecaoPct * 100)}% - 1px)"></i></div>
-      <div class="detalhe"><span>Falta ${brl(n.falta)}</span><span>Necessário ${brl(n.porDia)}/dia (${R.restantes} dias)</span><span>Projeção ${pct(n.projecaoPct)}</span></div>
+      <span><span class="status ${st.cls}">${st.txt}</span> <b class="num" title="${dicaFalta(n.pct)}">${n.pct >= 1 ? '' : 'falta '}${pctFalta(n.pct)}</b></span></div>
+      ${barraFalta(n, COR[n.nivel])}
+      <div class="detalhe"><span>Falta ${brl(n.falta)}</span>${n.semProjecao ? '' : `<span>Necessário ${brl(n.porDia)}/dia (${R.restantes} dias)</span><span>Projeção ${pct(n.projecaoPct)}</span>`}</div>
     </div>`;
-  }).join('') : `<p class="muted">Nenhuma meta para este filtro/mês. ${eu && eu.metas >= 2 ? 'Cadastre em "Metas".' : ''}</p>`;
+  }).join('') : `<p class="muted">Nenhuma meta para este filtro/${per ? 'período' : 'mês'}. ${eu && eu.metas >= 2 ? 'Cadastre em "Metas".' : ''}</p>`;
 
-  // Dezenas
+  // Dezenas (só na visão do mês)
+  $('#dezenas').classList.toggle('oculto', !!per);
   $('#dezenas').innerHTML = R.dezenas.map(dz => {
     const atual = dz.niveis.find(n => n.pct < 1) || dz.niveis.at(-1);
     return `<div class="painel dezena">
       <div class="cab"><h2>${dz.dz}ª dezena</h2><span class="etiqueta ${dz.status}">${dz.status === 'encerrada' ? 'encerrada' : dz.status === 'andamento' ? 'em andamento' : 'a iniciar'} · dias ${dz.ini}–${dz.fim}</span></div>
       <div class="real">${brl(dz.real)}</div>
       ${dz.niveis.length ? dz.niveis.map(n => `<div class="mini"><span>${{ base: 'Base', ideal: 'Ideal', super: 'Super', sonho: 'Sonho' }[n.nivel]} <span class="muted">${brlCurto(n.alvo)}</span></span>
-        <div class="barra" title="${esc(n.nome)}: ${brl(n.alvo)}"><span style="width:${Math.min(100, n.pct * 100)}%;background:${COR[n.nivel]}"></span></div>
-        <span class="num">${pct(n.pct)}</span></div>`).join('')
+        ${barraFalta(n, COR[n.nivel], { dica: `${n.nome}: ${brl(n.alvo)}`, traco: false })}
+        <span class="num" title="${dicaFalta(n.pct)}">${n.pct >= 1 ? '' : 'falta '}${pctFalta(n.pct)}</span></div>`).join('')
         + (dz.status === 'andamento' && atual && atual.pct < 1 ? `<div class="pequeno muted" style="margin-top:8px">Para a ${esc(atual.nome.toLowerCase())}: ${brl(atual.porDia)}/dia</div>` : '')
         : '<p class="muted pequeno">Sem metas por dezena.</p>'}
     </div>`;
@@ -1424,38 +1572,42 @@ function renderDashboard() {
   renderDepartamentos(d);
 
   // Gráfico acumulado
-  const dias = Array.from({ length: R.diasNoMes }, (_, i) => String(i + 1));
+  const dias = per ? per.dias.map(x => dataBR(x).slice(0, 5)) : Array.from({ length: R.diasNoMes }, (_, i) => String(i + 1));
   const sets = [{
     label: 'Realizado', data: R.acumulado.map((v, i) => (i < R.decorridos ? v : null)),
-    borderColor: COR.real, backgroundColor: COR.real, borderWidth: 2.5, pointRadius: 0, pointHoverRadius: 5, tension: 0.15,
+    borderColor: COR.real, backgroundColor: COR.real, borderWidth: 2.5, pointRadius: R.diasNoMes === 1 ? 4 : 0, pointHoverRadius: 5, tension: 0.15,
   }];
   for (const n of Calc.NIVEIS) if (R.curvas[n]) {
-    sets.push({ label: Calc.NOMES[n], data: R.curvas[n], borderColor: COR[n], backgroundColor: COR[n], borderDash: [5, 4], borderWidth: 1.6, pointRadius: 0, pointHoverRadius: 4 });
+    sets.push({ label: Calc.NOMES[n], data: R.curvas[n], borderColor: COR[n], backgroundColor: COR[n], borderDash: [5, 4], borderWidth: 1.6, pointRadius: R.diasNoMes === 1 ? 4 : 0, pointHoverRadius: 4 });
   }
   $('#leg-acum').innerHTML = sets.map((s, i) => `<span><i class="${i ? 'traco' : 'solido'}" style="border-color:${s.borderColor}"></i>${s.label}</span>`).join('');
   grafico('g-acum', {
     type: 'line', data: { labels: dias, datasets: sets },
     options: {
       maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
-      scales: { x: { grid: { display: false }, title: { display: true, text: 'Dia do mês' } }, y: { ...eixoMoeda, beginAtZero: true } },
-      plugins: { tooltip: { callbacks: { title: it => `Dia ${it[0].label}`, label: c => ` ${c.dataset.label}: ${brl(c.parsed.y)}` } } },
+      scales: { x: { grid: { display: false }, title: { display: true, text: per ? 'Dia' : 'Dia do mês' } }, y: { ...eixoMoeda, beginAtZero: true } },
+      plugins: { tooltip: { callbacks: { title: it => (per ? dataBR(per.dias[it[0].dataIndex]) : `Dia ${it[0].label}`), label: c => ` ${c.dataset.label}: ${brl(c.parsed.y)}` } } },
     },
   });
 
   // Vendas por dia (+ meta base diária da dezena)
   const metaDia = R.curvas.base ? R.curvas.base.map((v, i) => Calc.r2(v - (i ? R.curvas.base[i - 1] : 0))) : null;
-  $('#dia-sub').textContent = metaDia ? 'linha tracejada = meta base diária da dezena' : '';
+  // período longo: uma barra por mês
+  const porMes = per && per.dias.length > 62 ? [...new Set(per.dias.map(x => x.slice(0, 7)))] : null;
+  const agrupa = serie => (porMes ? porMes.map(m => Calc.r2(serie.reduce((s, v, i) => s + (per.dias[i].startsWith(m) ? v : 0), 0))) : serie);
+  $('#dia-titulo').textContent = porMes ? 'Vendas por mês' : 'Vendas por dia';
+  $('#dia-sub').textContent = metaDia ? (porMes ? 'linha tracejada = meta base dos dias do período em cada mês' : 'linha tracejada = meta base diária da dezena') : '';
   grafico('g-dia', {
     data: {
-      labels: dias, datasets: [
-        { type: 'bar', label: 'Vendido no dia', data: R.porDia, backgroundColor: COR.real, borderRadius: 4, maxBarThickness: 26, order: 2 },
-        ...(metaDia ? [{ type: 'line', label: 'Meta base do dia', data: metaDia, borderColor: COR.base, borderDash: [5, 4], borderWidth: 1.6, pointRadius: 0, stepped: 'middle', order: 1 }] : []),
+      labels: porMes ? porMes.map(nomeMes) : dias, datasets: [
+        { type: 'bar', label: porMes ? 'Vendido no mês' : 'Vendido no dia', data: agrupa(R.porDia), backgroundColor: COR.real, borderRadius: 4, maxBarThickness: 26, order: 2 },
+        ...(metaDia ? [{ type: 'line', label: porMes ? 'Meta base' : 'Meta base do dia', data: agrupa(metaDia), borderColor: COR.base, borderDash: [5, 4], borderWidth: 1.6, pointRadius: R.diasNoMes === 1 ? 4 : 0, stepped: 'middle', order: 1 }] : []),
       ],
     },
     options: {
       maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
       scales: { x: { grid: { display: false } }, y: { ...eixoMoeda, beginAtZero: true } },
-      plugins: { tooltip: { callbacks: { title: it => `Dia ${it[0].label} · ${Calc.dezenaDoDia(Number(it[0].label))}ª dezena`, label: c => ` ${c.dataset.label}: ${brl(c.parsed.y)}` } } },
+      plugins: { tooltip: { callbacks: { title: it => (porMes ? it[0].label : per ? dataBR(per.dias[it[0].dataIndex]) : `Dia ${it[0].label} · ${Calc.dezenaDoDia(Number(it[0].label))}ª dezena`), label: c => ` ${c.dataset.label}: ${brl(c.parsed.y)}` } } },
       onClick: (ev, els) => { /* reservado */ },
     },
   });
@@ -1466,7 +1618,7 @@ function renderDashboard() {
   // a meta do vendedor vale para o total dele, então só é comparada sem filtro de setor/seção
   const baseDe = nome => { const x = filtros.setor || filtros.secao ? null : Calc.metaVendedor(d.metas, nome); return x ? x.mensal.base : 0; };
   const indiv = R.porVendedor.some(v => baseDe(v.nome));
-  $('#rank-sub').textContent = indiv ? (Calc.temMetaVendedor(d.metas) ? 'passe o mouse para ver o % da meta' : 'comparado à meta média da loja') : '';
+  $('#rank-sub').textContent = indiv ? (Calc.temMetaVendedor(d.metas) ? 'passe o mouse para ver o % que falta da meta' : 'comparado à meta média da loja') : '';
   barrasH('g-vend', 'wrap-vend', R.porVendedor, R.total, COR.real, v => { if (!d.restrito) { filtros.vendedor = filtros.vendedor === v ? '' : v; renderDashboard(); } }, baseDe);
   renderMetasVendedores(d);
 
@@ -1474,8 +1626,8 @@ function renderDashboard() {
   const mx = Calc.matriz(vendas);
   const totS = {};
   mx.linhas.forEach(l => mx.setores.forEach(s => (totS[s] = (totS[s] || 0) + (l.setores[s] || 0))));
-  $('#tab-matriz').innerHTML = mx.linhas.length ? `<table><thead><tr><th>Vendedor</th>${mx.setores.map(s => `<th class="num">${esc(s)}</th>`).join('')}<th class="num">Total</th><th class="num">% total</th>${indiv ? '<th class="num">% meta base</th>' : ''}</tr></thead>
-    <tbody>${mx.linhas.map(l => `<tr><td><button class="link" data-vend="${esc(l.vendedor)}">${esc(l.vendedor)}</button></td>${mx.setores.map(s => `<td class="num">${l.setores[s] ? num2(l.setores[s]) : '<span class="muted">–</span>'}</td>`).join('')}<td class="num"><b>${num2(l.total)}</b></td><td class="num">${pct(R.total ? l.total / R.total : 0)}</td>${indiv ? `<td class="num">${baseDe(l.vendedor) ? pct(l.total / baseDe(l.vendedor)) : '–'}</td>` : ''}</tr>`).join('')}</tbody>
+  $('#tab-matriz').innerHTML = mx.linhas.length ? `<table><thead><tr><th>Vendedor</th>${mx.setores.map(s => `<th class="num">${esc(s)}</th>`).join('')}<th class="num">Total</th><th class="num">% total</th>${indiv ? '<th class="num">Falta p/ meta base</th>' : ''}</tr></thead>
+    <tbody>${mx.linhas.map(l => `<tr><td><button class="link" data-vend="${esc(l.vendedor)}">${esc(l.vendedor)}</button></td>${mx.setores.map(s => `<td class="num">${l.setores[s] ? num2(l.setores[s]) : '<span class="muted">–</span>'}</td>`).join('')}<td class="num"><b>${num2(l.total)}</b></td><td class="num">${pct(R.total ? l.total / R.total : 0)}</td>${indiv ? `<td class="num">${baseDe(l.vendedor) ? pctFalta(l.total / baseDe(l.vendedor)) : '–'}</td>` : ''}</tr>`).join('')}</tbody>
     <tfoot><tr><td>Total</td>${mx.setores.map(s => `<td class="num">${num2(totS[s])}</td>`).join('')}<td class="num">${num2(R.total)}</td><td class="num">100%</td>${indiv ? '<td></td>' : ''}</tr></tfoot></table>`
     : '<p class="muted">Sem vendas para os filtros selecionados.</p>';
   $$('#tab-matriz [data-vend]').forEach(b => b.onclick = () => { if (!d.restrito) { filtros.vendedor = b.dataset.vend; renderDashboard(); window.scrollTo({ top: 0, behavior: 'smooth' }); } });
@@ -1490,9 +1642,9 @@ function linhasDeptos(d, tipo) {
     const meta = metaDoDepto(d.metas, nome);
     const vendas = Calc.filtra(vendasDoDepto(d, nome), f);
     if (!meta && !vendas.length) return null;
-    return { nome, R: Calc.resumo({ vendas, meta, mes: d.mes, diasNoMes: d.diasNoMes, ultimoDia: ult }), produto: dep.produto.includes(nome) };
+    return { nome, R: Calc.resumo({ vendas, meta, mes: d.mes, diasNoMes: d.diasNoMes, ultimoDia: ult, periodo: d.periodo }), produto: dep.produto.includes(nome) };
   }).filter(Boolean);
-  const loja = { nome: 'Loja (meta geral)', R: Calc.resumo({ vendas: Calc.filtra(d.vendas, f), meta: g, mes: d.mes, diasNoMes: d.diasNoMes, ultimoDia: ult }), total: true };
+  const loja = { nome: 'Loja (meta geral)', R: Calc.resumo({ vendas: Calc.filtra(d.vendas, f), meta: g, mes: d.mes, diasNoMes: d.diasNoMes, ultimoDia: ult, periodo: d.periodo }), total: true };
   return { linhas, loja };
 }
 
@@ -1505,14 +1657,14 @@ function renderDepartamentos(d) {
   const cel = (l) => {
     const b = l.R.niveis.find(n => n.nivel === 'base');
     if (!b) return '<td class="num">–</td><td class="num">–</td><td class="barra-cel"></td><td class="num">–</td><td></td>';
-    const st = statusMeta(b);
-    return `<td class="num">${brl(b.alvo)}</td><td class="num"><b>${pct(b.pct)}</b></td>
-      <td class="barra-cel"><div class="barra"><span style="width:${Math.min(100, b.pct * 100)}%;background:${COR.base}"></span><i class="proj" style="left:calc(${Math.min(100, b.projecaoPct * 100)}% - 1px)"></i></div></td>
-      <td class="num">${pct(b.projecaoPct)}</td><td><span class="status ${st.cls}">${st.txt}</span></td>`;
+    const st = statusMeta(!d.periodo && d.mes < mesAtual() ? { ...b, encerrado: true } : b);
+    return `<td class="num">${brl(b.alvo)}</td><td class="num" title="${dicaFalta(b.pct)}"><b>${pctFalta(b.pct)}</b></td>
+      <td class="barra-cel">${barraFalta(b, COR.base)}</td>
+      <td class="num">${b.semProjecao ? '–' : pct(b.projecaoPct)}</td><td><span class="status ${st.cls}">${st.txt}</span></td>`;
   };
   const tr = l => `<tr class="${l.total ? 'mv-total' : ''}"><td>${l.total ? `<b>${esc(l.nome)}</b>` : `<button class="link" data-depto="${esc(l.nome)}">${esc(l.nome)}</button>`}${l.produto ? ' <span class="etiqueta">produto</span>' : ''}${filtros.depto === l.nome ? ' <span class="etiqueta andamento">filtrado</span>' : ''}</td>
     <td class="num">${brl(l.R.total)}</td>${cel(l)}</tr>`;
-  $('#tab-deptos').innerHTML = `<table><thead><tr><th>Departamento</th><th class="num">Realizado</th><th class="num">Meta base</th><th class="num">% base</th><th>Andamento</th><th class="num">Projeção</th><th>Situação</th></tr></thead>
+  $('#tab-deptos').innerHTML = `<table><thead><tr><th>Departamento</th><th class="num">Realizado</th><th class="num">Meta base</th><th class="num">Falta p/ base</th><th>Falta (barra)</th><th class="num">Projeção</th><th>Situação</th></tr></thead>
     <tbody>${linhas.map(tr).join('')}</tbody><tfoot>${tr(loja)}</tfoot></table>`;
   $$('#tab-deptos [data-depto]').forEach(b => b.onclick = () => { filtros.depto = filtros.depto === b.dataset.depto ? '' : b.dataset.depto; renderDashboard(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
 }
@@ -1566,23 +1718,22 @@ function renderSintetico() {
   const stL = lb && !L.futura ? statusMeta({ ...lb, encerrado: L.encerrado }) : { cls: '', txt: L.futura ? 'a iniciar' : '–' };
   const kpi = (rot, val, sub) => `<div class="kpi"><div class="rotulo">${rot}</div><div class="valor">${val}</div><div class="sub">${sub}</div></div>`;
   $('#sint-kpis').innerHTML = [
-    kpi(`Realizado da loja (${nomeP})`, brl(L.real), lb ? `${pct(lb.pct)} da meta base` : 'sem meta'),
+    kpi(`Realizado da loja (${nomeP})`, brl(L.real), lb ? fraseFalta(lb, L.encerrado) : 'sem meta'),
     kpi(`Meta base da loja (${nomeP})`, lb ? brl(lb.alvo) : '–', lb ? `ideal ${brl((L.niveis[1] || {}).alvo || 0)} · super ${brl((L.niveis[2] || {}).alvo || 0)}` : 'sem meta cadastrada'),
     kpi('Projeção', lb && !L.futura ? pct(lb.projecaoPct) : '–', `<span class="status ${stL.cls}">${stL.txt}</span>`),
     kpi('Falta para a base', lb ? brl(lb.falta) : '–', lb && lb.porDia ? `${brl(lb.porDia)} por dia` : L.encerrado ? 'período encerrado' : '–'),
   ].join('');
 
-  const barra = (b) => `<div class="barra"><span style="width:${Math.min(100, b.pct * 100)}%;background:${COR.base}"></span>${b.projecaoPct ? `<i class="proj" style="left:calc(${Math.min(100, b.projecaoPct * 100)}% - 1px)"></i>` : ''}</div>`;
   const tr = l => {
     const P = periodoDe(l.R, p), b = P.niveis.find(n => n.nivel === 'base');
     const st = !b || !b.alvo ? { cls: '', txt: '–' } : P.futura ? { cls: '', txt: 'a iniciar' } : statusMeta({ ...b, encerrado: P.encerrado });
-    const nivel = n => { const x = P.niveis.find(y => y.nivel === n); return x && x.alvo && !P.futura ? `<td class="num" title="Meta ${esc(Calc.NOMES[n])}: ${brl(x.alvo)}"><span class="${x.pct >= 1 ? 'ok-txt' : 'muted'}">${x.pct >= 1 ? '✓ ' : ''}${pct(x.pct)}</span></td>` : '<td class="num">–</td>'; };
+    const nivel = n => { const x = P.niveis.find(y => y.nivel === n); return x && x.alvo && !P.futura ? `<td class="num" title="Meta ${esc(Calc.NOMES[n])}: ${brl(x.alvo)} · ${dicaFalta(x.pct)}"><span class="${x.pct >= 1 ? 'ok-txt' : 'muted'}">${pctFalta(x.pct)}</span></td>` : '<td class="num">–</td>'; };
     return `<tr class="${l.total ? 'mv-total' : ''}"><td>${l.total ? `<b>${esc(l.nome)}</b>` : `<button class="link" data-sdepto="${esc(l.nome)}">${esc(l.nome)}</button>`}${l.produto ? ' <span class="etiqueta">produto</span>' : ''}</td>
       <td class="num">${brl(P.real)}</td>
-      ${b && b.alvo ? `<td class="num">${brl(b.alvo)}</td><td class="num"><b>${pct(b.pct)}</b></td><td class="barra-cel">${barra(b)}</td><td class="num">${P.futura ? '–' : pct(b.projecaoPct)}</td>` : '<td class="num">–</td><td class="num">–</td><td class="barra-cel"></td><td class="num">–</td>'}
+      ${b && b.alvo ? `<td class="num">${brl(b.alvo)}</td><td class="num" title="${dicaFalta(b.pct)}"><b>${pctFalta(b.pct)}</b></td><td class="barra-cel">${barraFalta(b, COR.base, { traco: !P.encerrado && !P.futura })}</td><td class="num">${P.futura ? '–' : pct(b.projecaoPct)}</td>` : '<td class="num">–</td><td class="num">–</td><td class="barra-cel"></td><td class="num">–</td>'}
       <td><span class="status ${st.cls}">${st.txt}</span></td>${['ideal', 'super', 'sonho'].map(nivel).join('')}</tr>`;
   };
-  $('#sint-tabela').innerHTML = `<table><thead><tr><th>Departamento</th><th class="num">Realizado</th><th class="num">Meta base</th><th class="num">% base</th><th>Andamento</th><th class="num">Projeção</th><th>Situação</th>${['ideal', 'super', 'sonho'].map(n => `<th class="num">% ${n}</th>`).join('')}</tr></thead>
+  $('#sint-tabela').innerHTML = `<table><thead><tr><th>Departamento</th><th class="num">Realizado</th><th class="num">Meta base</th><th class="num">Falta p/ base</th><th>Falta (barra)</th><th class="num">Projeção</th><th>Situação</th>${['ideal', 'super', 'sonho'].map(n => `<th class="num">Falta p/ ${n}</th>`).join('')}</tr></thead>
     <tbody>${linhas.map(tr).join('')}</tbody><tfoot>${tr(loja)}</tfoot></table>`;
   $$('#sint-tabela [data-sdepto]').forEach(b => (b.onclick = () => {
     Object.assign(filtros, { mes: sint.mes, depto: b.dataset.sdepto, tipo: sint.tipo, secao: '', setor: '', vendedor: '' });
@@ -1669,17 +1820,17 @@ function desenhaComparativo(aa, linhas, loja) {
 }
 
 /** Tabela de metas por vendedor; período: mês (0) ou dezena (1..3). */
-function tabelaMetasVendedores(lista, periodo, { links = false } = {}) {
+function tabelaMetasVendedores(lista, periodo, { links = false, falta = false } = {}) {
   return `<table><thead><tr><th>Vendedor</th><th class="num">Realizado</th>${Calc.NIVEIS.map(n => `<th class="num">${Calc.NOMES[n]}</th>`).join('')}<th class="num">Falta p/ base</th><th class="num">Necessário/dia</th><th>Situação (base)</th></tr></thead><tbody>${lista.map(v => {
     const dz = periodo ? v.dezenas[periodo - 1] : null;
     const niveis = dz ? dz.niveis : v.niveis;
     const real = dz ? dz.real : v.total;
     const base = niveis[0];
     const futura = dz && dz.status === 'futura';
-    const st = !base || !base.alvo || futura ? { cls: '', txt: futura ? 'a iniciar' : '–' } : statusMeta({ ...base, encerrado: dz ? dz.status === 'encerrada' : v.restantes === 0 });
+    const st = !base || !base.alvo || futura ? { cls: '', txt: futura ? 'a iniciar' : '–' } : statusMeta({ ...base, encerrado: dz ? dz.status === 'encerrada' : v.periodo ? v.encerrado : v.restantes === 0 });
     return `<tr><td>${links ? `<button class="link" data-vend="${esc(v.nome)}">${esc(v.nome)}</button>` : esc(v.nome)}${v.origem === 'media' ? ' <span class="muted pequeno">(média)</span>' : ''}</td><td class="num"><b>${num2(real)}</b></td>${Calc.NIVEIS.map(n => {
       const x = niveis.find(y => y.nivel === n);
-      return `<td class="num">${x && x.alvo ? `${num2(x.alvo)}<br><small class="${x.pct >= 1 ? 'ok-txt' : 'muted'}">${x.pct >= 1 ? '✓ ' : ''}${pct(x.pct)}</small>` : '–'}</td>`;
+      return `<td class="num">${x && x.alvo ? `${num2(x.alvo)}<br><small class="${x.pct >= 1 ? 'ok-txt' : 'muted'}">${falta ? `${x.pct >= 1 ? '' : 'falta '}${pctFalta(x.pct)}` : `${x.pct >= 1 ? '✓ ' : ''}${pct(x.pct)}`}</small>` : '–'}</td>`;
     }).join('')}<td class="num">${base ? num2(base.falta) : '–'}</td><td class="num">${base && base.porDia ? num2(base.porDia) : '–'}</td><td><span class="status ${st.cls}">${st.txt}</span></td></tr>`;
   }).join('')}</tbody></table>`;
 }
@@ -1687,11 +1838,12 @@ function tabelaMetasVendedores(lista, periodo, { links = false } = {}) {
 let periodoVend = 0;
 function renderMetasVendedores(d) {
   const filtrado = filtros.setor || filtros.secao;
-  const lista = filtrado ? [] : Calc.acompanhaVendedores({ vendas: Calc.filtra(d.vendas, { tipo: filtros.tipo }), metas: d.metas, mes: d.mes, diasNoMes: d.diasNoMes, ultimoDia: ultimoDiaImportado(d) })
+  const lista = filtrado ? [] : Calc.acompanhaVendedores({ vendas: Calc.filtra(d.vendas, { tipo: filtros.tipo }), metas: d.metas, mes: d.mes, diasNoMes: d.diasNoMes, ultimoDia: ultimoDiaImportado(d), periodo: d.periodo })
     .filter(v => !filtros.vendedor || v.nome === filtros.vendedor);
   $('#dv-periodo').value = periodoVend;
-  $('#tab-metas-vend').innerHTML = lista.length ? tabelaMetasVendedores(lista, periodoVend, { links: !d.restrito })
-    : `<p class="muted">${filtrado ? 'A meta do vendedor vale para o total dele. Limpe os filtros de setor e seção para ver este quadro.' : 'Nenhuma meta de vendedor neste mês.' + (eu && eu.metas >= 2 ? ' Cadastre em "Metas".' : '')}</p>`;
+  $('#dv-periodo').classList.toggle('oculto', !!d.periodo); // dezenas só na visão do mês
+  $('#tab-metas-vend').innerHTML = lista.length ? tabelaMetasVendedores(lista, d.periodo ? 0 : periodoVend, { links: !d.restrito, falta: true })
+    : `<p class="muted">${filtrado ? 'A meta do vendedor vale para o total dele. Limpe os filtros de setor e seção para ver este quadro.' : `Nenhuma meta de vendedor neste ${d.periodo ? 'período' : 'mês'}.` + (eu && eu.metas >= 2 ? ' Cadastre em "Metas".' : '')}</p>`;
   $$('#tab-metas-vend [data-vend]').forEach(b => b.onclick = () => { filtros.vendedor = filtros.vendedor === b.dataset.vend ? '' : b.dataset.vend; renderDashboard(); });
 }
 $('#dv-periodo').onchange = e => { periodoVend = Number(e.target.value); renderMetasVendedores(dashDados); };
@@ -1707,7 +1859,7 @@ function barrasH(id, wrapId, itens, total, cor, aoClicar, metaDe = () => 0) {
       plugins: {
         tooltip: {
           callbacks: {
-            label: c => ` ${brl(c.parsed.x)} · ${pct(total ? c.parsed.x / total : 0)} do total` + (metaDe(itens[c.dataIndex].nome) ? ` · ${pct(c.parsed.x / metaDe(itens[c.dataIndex].nome))} da meta base` : ''),
+            label: c => ` ${brl(c.parsed.x)} · ${pct(total ? c.parsed.x / total : 0)} do total` + (metaDe(itens[c.dataIndex].nome) ? ` · ${fraseFalta({ pct: c.parsed.x / metaDe(itens[c.dataIndex].nome) })}` : ''),
           },
         },
       },
@@ -1717,7 +1869,10 @@ function barrasH(id, wrapId, itens, total, cor, aoClicar, metaDe = () => 0) {
   });
 }
 
-$('#f-mes').onchange = e => { filtros.mes = e.target.value || mesAtual(); carregadores.dashboard(); };
+function dashPeriodo(ini, fim, atalho = null) { filtros.ini = ini; filtros.fim = fim < ini ? ini : fim; filtros.atalho = atalho; carregadores.dashboard(); }
+$$('#f-atalhos [data-fp]').forEach(b => b.onclick = () => dashPeriodo(...datasAtalho(b.dataset.fp), b.dataset.fp));
+$('#f-ini').onchange = e => dashPeriodo(e.target.value || hoje(), $('#f-fim').value || e.target.value || hoje());
+$('#f-fim').onchange = e => dashPeriodo($('#f-ini').value || e.target.value || hoje(), e.target.value || hoje());
 ['secao', 'setor', 'vendedor', 'tipo', 'depto'].forEach(k => $('#f-' + k).onchange = e => { filtros[k] = e.target.value; renderDashboard(); });
 $('#btn-atualizar').onclick = () => carregadores.dashboard(true);
 
@@ -2016,7 +2171,9 @@ async function ligaTV(telaCheia = true, tela = 'resumo') {
   }
   try { tvWake = await navigator.wakeLock?.request('screen'); } catch { tvWake = null; } // não deixa a TV apagar a tela
   clearInterval(tvTimer); clearInterval(tvRelogio);
-  tvTimer = setInterval(atualizaTV, 5 * 60 * 1000);
+  // Resumo lê a base do servidor (atualizada a cada minuto); Formas de pagamento consulta o ERP, que guarda o resultado por 5 min;
+  // a página do GitHub (tem ultimoUso) baixa o dados.json inteiro a cada vez, e ele só muda a cada 15 min
+  tvTimer = setInterval(atualizaTV, (tela === 'pagamentos' || typeof ultimoUso !== 'undefined' ? 5 : 1) * 60 * 1000);
   tvRelogio = setInterval(() => { relogioTV(); }, 20 * 1000);
   clearInterval(tvPaginas); tvPagina = 0;
   tvPaginas = setInterval(() => { tvPagina++; redesenhaTV(); }, 15 * 1000);
