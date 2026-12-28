@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zj9bKBh/k/3BaviFHFIeMMBkbnsjUZL4IxW9La+Zs70=' 'sha256-RfI0UHVw0OJaaAKR2rgRSEidlK4PRu39ZR8Dqrn29xQ=' 'sha256-tLhnyQ/MEb12MAV2zLSor4Ki4WfUf5TG6r6XAEUTb3E='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zj9bKBh/k/3BaviFHFIeMMBkbnsjUZL4IxW9La+Zs70=' 'sha256-RfI0UHVw0OJaaAKR2rgRSEidlK4PRu39ZR8Dqrn29xQ=' 'sha256-odLxqTHMd8Y5ST5EGuukVQbEQtrovtd7w+b21efNWQs='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -364,13 +364,13 @@ tr.alerta-linha td { background: #fffbe8; }
 .rz-cab img { height: calc(var(--u) * 7.5); width: auto; }
 .rz-corpo { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: calc(var(--u) * 1.3); }
 .rz-sem-visit .rz-corpo { grid-template-columns: minmax(0, 1fr); }
-.rz-bloco { min-height: 0; display: grid; gap: calc(var(--u) * 1.1); padding: calc(var(--u) * 1.1); background: var(--superficie); border: 1px solid var(--borda); border-radius: var(--raio); box-shadow: var(--sombra); }
+.rz-bloco { min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 1.1); padding: calc(var(--u) * 1.1); background: var(--superficie); border: 1px solid var(--borda); border-radius: var(--raio); box-shadow: var(--sombra); }
 .rz-vendas { grid-template-rows: calc(var(--u) * 11) minmax(0, 1fr) calc(var(--u) * 10); }
 .rz-visit { grid-template-rows: calc(var(--u) * 5) calc(var(--u) * 10) minmax(0, 1fr) minmax(0, 1fr); }
 .rz-topo { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 1.1); align-items: center; }
 .rz-titulo { font-size: calc(var(--u) * 4.4); text-align: center; line-height: 1; align-self: center; }
-.rz-graficos { min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); gap: calc(var(--u) * 1.1); }
-.rz-painel { min-height: 0; display: flex; flex-direction: column; padding: calc(var(--u) * 1) calc(var(--u) * 1.2) calc(var(--u) * .6); border: 1px solid var(--borda); border-radius: var(--raio); background: var(--superficie); }
+.rz-graficos { min-height: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); gap: calc(var(--u) * 1.1); }
+.rz-painel { min-height: 0; min-width: 0; display: flex; flex-direction: column; padding: calc(var(--u) * 1) calc(var(--u) * 1.2) calc(var(--u) * .6); border: 1px solid var(--borda); border-radius: var(--raio); background: var(--superficie); }
 .rz-painel h3 { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; text-transform: none; letter-spacing: 0; font-weight: 600; color: var(--texto);
   font-size: calc(var(--u) * 2); margin: 0 0 calc(var(--u) * .6); display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .rz-painel h3 small { font-weight: 400; color: var(--texto-3); font-size: calc(var(--u) * 1.5); }
@@ -593,7 +593,7 @@ body.modo-tv:not(.tv-mouse), body.modo-tv:not(.tv-mouse) * { cursor: none !impor
           <div class="rz-bloco rz-vendas">
             <div class="rz-topo">
               <h2 class="rz-titulo">Vendas</h2>
-              <div class="rz-card rz-destaque"><b id="rz-k-loja">–</b><span>Loja · faturamento líquido</span></div>
+              <div class="rz-card rz-destaque"><b id="rz-k-loja">–</b><span>Loja · faturamento líquido</span><small id="rz-k-devol" class="oculto"></small></div>
             </div>
             <div class="rz-graficos">
               <div class="rz-painel"><h3>Vendas por vendedor <small id="rz-n-vend"></small></h3><div class="rz-graf"><canvas id="rz-g-vend" aria-label="Vendas por vendedor"></canvas></div></div>
@@ -2027,6 +2027,9 @@ function renderResumo(d) {
   const temVis = !!d.visitantes;
   $('#rz-periodo').textContent = periodoTxt;
   $('#rz-k-loja').textContent = brl(k.liquido);
+  // o cartão desconta as devoluções; os gráficos e a tabela não: mostra a conta para os valores fecharem
+  $('#rz-k-devol').classList.toggle('oculto', !k.devolucoes);
+  $('#rz-k-devol').textContent = k.devolucoes ? `Vendas ${brl(k.vendas)} − devoluções ${brl(Math.abs(k.devolucoes))}` : '';
   $('#rz-k-conv').textContent = k.conversao === null || k.conversao === undefined ? '–' : pct(k.conversao);
   $('#rz-c-conv').classList.toggle('oculto', !temVis);
   $('#rz-k-itens').textContent = inteiro(k.itens);
@@ -2060,7 +2063,9 @@ function renderResumo(d) {
 
   $('#rz-tab-vend').innerHTML = d.porVendedor.length ? `<table><thead><tr><th>Vendedor</th><th class="num">Vendas</th><th class="num">% do total</th><th class="num">Vendas faturadas</th><th class="num">Ticket médio</th><th class="num">Itens</th></tr></thead><tbody>
     ${d.porVendedor.map(v => `<tr><td>${esc(v.nome)}</td><td class="num"><b>${num2(v.valor)}</b></td><td class="num">${pct(k.vendas ? v.valor / k.vendas : 0)}</td><td class="num">${inteiro(v.atendimentos)}</td><td class="num">${v.ticketMedio ? num2(v.ticketMedio) : '–'}</td><td class="num">${inteiro(v.qtd)}</td></tr>`).join('')}</tbody>
-    <tfoot><tr><td>Total</td><td class="num">${num2(k.vendas)}</td><td class="num">100%</td><td class="num">${inteiro(k.atendimentos)}</td><td class="num">${k.ticketMedio ? num2(k.ticketMedio) : '–'}</td><td class="num">${inteiro(k.itens)}</td></tr></tfoot></table>`
+    <tfoot><tr><td>${k.devolucoes ? 'Total de vendas' : 'Total'}</td><td class="num">${num2(k.vendas)}</td><td class="num">100%</td><td class="num">${inteiro(k.atendimentos)}</td><td class="num">${k.ticketMedio ? num2(k.ticketMedio) : '–'}</td><td class="num">${inteiro(k.itens)}</td></tr>${k.devolucoes ? `
+    <tr><td>Devoluções</td><td class="num erro-txt">${num2(k.devolucoes)}</td><td colspan="4"></td></tr>
+    <tr><td>Faturamento líquido</td><td class="num">${num2(k.liquido)}</td><td colspan="4"></td></tr>` : ''}</tfoot></table>`
     : '<p class="muted">Sem vendas no período.</p>';
   marcaAtualizacao('rz-atualizado', d.sincronizado.quando, 'Última busca no ERP dos dias do período');
   $('#rz-rodape').textContent = d.sincronizado.quando ? `Dados do ERP buscados em ${d.sincronizado.quando.replace(/^(\d{4})-(\d\d)-(\d\d)/, '$3/$2/$1')}.` : '';
