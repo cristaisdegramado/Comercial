@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zj9bKBh/k/3BaviFHFIeMMBkbnsjUZL4IxW9La+Zs70=' 'sha256-RfI0UHVw0OJaaAKR2rgRSEidlK4PRu39ZR8Dqrn29xQ=' 'sha256-odLxqTHMd8Y5ST5EGuukVQbEQtrovtd7w+b21efNWQs='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zj9bKBh/k/3BaviFHFIeMMBkbnsjUZL4IxW9La+Zs70=' 'sha256-RfI0UHVw0OJaaAKR2rgRSEidlK4PRu39ZR8Dqrn29xQ=' 'sha256-8hc7UQp6WibdS9pqlyXyNoOy+XXdQz9c2PXXzsuyGkY='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -631,6 +631,10 @@ body.modo-tv:not(.tv-mouse), body.modo-tv:not(.tv-mouse) * { cursor: none !impor
         <div class="painel-cab"><h2>Vendedores</h2><span class="muted pequeno">atendimentos = vendas faturadas distintas</span></div>
         <div class="tabela-wrap" id="rz-tab-vend"></div>
       </div>
+      <div class="painel oculto" id="rz-painel-devol">
+        <div class="painel-cab"><h2>Devoluções</h2><span class="muted pequeno">contam no dia da devolução, não no da venda</span></div>
+        <div class="tabela-wrap" id="rz-tab-devol"></div>
+      </div>
       <p class="muted pequeno" id="rz-rodape"></p>
     </section>
 
@@ -1201,6 +1205,7 @@ function resumoPublicado(ini, fim) {
     porProduto: ordena(juntaLista(dias.map(d => d.porProduto), 'nome', ['valor', 'qtd'])).slice(0, 15),
     porDia: dias.flatMap(d => d.porDia),
     devolPorSetor: juntaLista(dias.map(d => d.devolPorSetor), 'nome', ['valor']).map(x => ({ ...x, valor: r2x(x.valor) })).sort((a, b) => a.valor - b.valor),
+    devolucoesItens: dias.flatMap(d => d.devolucoesItens || []).sort((a, b) => b.data.localeCompare(a.data)),
     visitantes: temVis ? {
       total: k.visitantes, atendimentos: visAt,
       porHora: juntaLista(dias.map(d => d.visitantes && d.visitantes.porHora), 'hora', ['qtd']).sort((a, b) => a.hora - b.hora),
@@ -2067,6 +2072,11 @@ function renderResumo(d) {
     <tr><td>Devoluções</td><td class="num erro-txt">${num2(k.devolucoes)}</td><td colspan="4"></td></tr>
     <tr><td>Faturamento líquido</td><td class="num">${num2(k.liquido)}</td><td colspan="4"></td></tr>` : ''}</tfoot></table>`
     : '<p class="muted">Sem vendas no período.</p>';
+  const devs = d.devolucoesItens || [];
+  $('#rz-painel-devol').classList.toggle('oculto', !devs.length);
+  $('#rz-tab-devol').innerHTML = devs.length ? `<table><thead><tr><th>Data da venda</th><th>Data da devolução</th><th>Vendedor</th><th>Produto</th><th>Setor</th><th class="num">Itens</th><th class="num">Valor</th></tr></thead><tbody>
+    ${devs.map(x => `<tr><td>${x.venda_em ? dataBR(x.venda_em) : '<span class="muted">não informada</span>'}</td><td>${dataBR(x.data)}</td><td>${esc(x.vendedor)}</td><td>${esc(x.produto || '–')}</td><td>${esc(x.setor)}</td><td class="num">${inteiro(x.quantidade)}</td><td class="num"><b>${num2(x.valor)}</b></td></tr>`).join('')}</tbody>
+    <tfoot><tr><td colspan="5">Total devolvido</td><td class="num">${inteiro(devs.reduce((s, x) => s + x.quantidade, 0))}</td><td class="num">${num2(devs.reduce((s, x) => s + x.valor, 0))}</td></tr></tfoot></table>` : '';
   marcaAtualizacao('rz-atualizado', d.sincronizado.quando, 'Última busca no ERP dos dias do período');
   $('#rz-rodape').textContent = d.sincronizado.quando ? `Dados do ERP buscados em ${d.sincronizado.quando.replace(/^(\d{4})-(\d\d)-(\d\d)/, '$3/$2/$1')}.` : '';
 }
