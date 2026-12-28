@@ -241,7 +241,15 @@ tfoot td { font-weight: 700; border-top: 2px solid var(--borda); }
 .pg-tabela td.num { white-space: nowrap; }
 
 /* --- Painéis por usuário --- */
-.u-paineis { min-width: 190px; }
+.u-paineis { min-width: 310px; }
+@media (min-width: 761px) { .u-paineis:has(label) { columns: 2; column-gap: 12px; } }
+/* nome, senha e ativar/desativar ficam sempre à vista, mesmo rolando a tabela para o lado */
+#u-tabela th:first-child, #u-tabela td:first-child { position: sticky; left: 0; z-index: 1; min-width: 165px; background-color: #fff; }
+#u-tabela th:first-child { z-index: 2; background-color: #faf9f7; }
+#u-tabela select[data-campo=vendedor] { width: 190px; }
+#u-tabela .etiqueta { display: inline-block; white-space: nowrap; }
+.u-acoes { white-space: nowrap; margin-top: 4px; }
+.u-datas { white-space: nowrap; }
 .u-paineis label.inline { display: flex; gap: 6px; align-items: center; margin: 2px 0; white-space: nowrap; }
 
 /* --- comparativo com o ano anterior (formas de pagamento) --- */
