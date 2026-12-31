@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zj9bKBh/k/3BaviFHFIeMMBkbnsjUZL4IxW9La+Zs70=' 'sha256-RfI0UHVw0OJaaAKR2rgRSEidlK4PRu39ZR8Dqrn29xQ=' 'sha256-8hc7UQp6WibdS9pqlyXyNoOy+XXdQz9c2PXXzsuyGkY='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zj9bKBh/k/3BaviFHFIeMMBkbnsjUZL4IxW9La+Zs70=' 'sha256-RfI0UHVw0OJaaAKR2rgRSEidlK4PRu39ZR8Dqrn29xQ=' 'sha256-sfjq5PELHj1u1YKvqPpXJW/0mokkmOXBXzFxocBdaTE='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -93,15 +93,17 @@ label.inline { flex-direction: row; align-items: center; gap: 8px; font-weight: 
 /* --- topo --- */
 header.topo {
   position: sticky; top: 0; z-index: 10; background: var(--superficie); border-bottom: 1px solid var(--borda);
-  display: flex; align-items: center; gap: 18px; padding: 6px 20px; flex-wrap: wrap;
+  display: flex; align-items: center; gap: 8px 18px; padding: 6px 20px; flex-wrap: wrap;
 }
 /* faixa de cores do manual */
 header.topo::before { content: ""; position: absolute; inset: 0 0 auto; height: 4px; background: linear-gradient(90deg, var(--vermelho) 0 22%, var(--laranja) 22% 56%, var(--amarelo) 56% 78%, var(--azul) 78% 90%, var(--preto) 90%); }
-header.topo img { width: 190px; height: auto; margin: 18px 14px 14px 0; }
-nav.menu { display: flex; gap: 2px; flex: 1; flex-wrap: wrap; }
-nav.menu button { border: 0; background: none; color: var(--texto-2); padding: 10px 12px; border-radius: 8px; }
-nav.menu button.ativo { color: var(--texto); border-radius: 0; box-shadow: inset 0 -3px 0 var(--laranja); }
-.usuario-chip { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+header.topo img { width: 190px; height: auto; margin: 12px 14px 4px 0; }
+nav.menu { display: flex; gap: 6px; order: 1; flex: 1 0 100%; flex-wrap: wrap; padding: 0 0 6px; }
+nav.menu button, nav.menu a { border: 1px solid #cfc9c0; background: var(--superficie); color: var(--texto); padding: 8px 11px; border-radius: 8px; font-size: 13px; font-weight: 550; white-space: nowrap; text-decoration: none; box-shadow: 0 1px 2px rgba(0, 0, 0, .08); }
+nav.menu button:hover, nav.menu a:hover { background: var(--creme); border-color: var(--laranja); }
+/* tela atual: laranja da marca com texto preto (branco sobre laranja não tem contraste para leitura) */
+nav.menu button.ativo { background: var(--laranja); border-color: var(--laranja); color: var(--preto); font-weight: 700; }
+.usuario-chip { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-left: auto; font-size: 13px; }
 .selo { font-size: 11px; padding: 2px 8px; border-radius: 99px; background: var(--marca-clara); color: var(--texto); font-weight: 650; }
 
 main { padding: 20px; max-width: 1440px; margin: 0 auto; }
@@ -114,7 +116,7 @@ main { padding: 20px; max-width: 1440px; margin: 0 auto; }
 .g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 @media (max-width: 1100px) { .g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .g3 { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 760px) { .g2, .g4 { grid-template-columns: minmax(0, 1fr); } input, select { max-width: 100%; } .campos > label { max-width: 100%; } main { padding: 12px; } header.topo { padding: 6px 12px; } }
+@media (max-width: 760px) { .g2, .g4 { grid-template-columns: minmax(0, 1fr); } input, select { max-width: 100%; } .campos > label { max-width: 100%; } main { padding: 12px; } header.topo { position: relative; padding: 6px 12px; } .usuario-chip { margin-left: 0; } }
 
 /* --- filtros --- */
 .filtros { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin-bottom: 16px; }
@@ -171,11 +173,31 @@ tfoot td { font-weight: 700; border-top: 2px solid var(--borda); }
 .calendario .dia b { display: block; }
 .calendario .dia small { color: var(--texto-2); font-size: 10px; }
 
+/* --- dia a dia: quadro no formato da planilha --- */
+.dd-quadro { max-width: 860px; margin: 0 auto; }
+.dd-quadro table { width: 100%; border-collapse: collapse; background: var(--superficie); border: 2px solid var(--preto); font-variant-numeric: tabular-nums; }
+.dd-quadro th, .dd-quadro td { border: 1px solid #8d8783; padding: 7px 12px; text-align: center; font-size: 15px; white-space: nowrap; }
+.dd-quadro .dd-tit { background: var(--amarelo); color: var(--preto); font-family: var(--titulo); font-size: 20px; font-weight: 400; text-transform: uppercase; letter-spacing: .02em; padding: 10px; white-space: normal; }
+.dd-quadro .dd-cab th, .dd-quadro tfoot td { background: #ffe3a6; color: var(--preto); font-weight: 700; }
+.dd-quadro .dd-cab th { font-size: 16px; }
+.dd-quadro .dd-dia { background: #e4e1dc; font-weight: 700; text-align: right; }
+.dd-quadro .dd-ant { background: #ffd978; }
+.dd-quadro .dd-at { font-weight: 700; text-align: right; }
+.dd-quadro .dd-sobe { background: #c6e0b4; }
+.dd-quadro .dd-desce { background: #f8cbad; }
+.dd-quadro tfoot td { border-top: 2px solid var(--preto); font-size: 16px; }
+.dd-quadro tfoot .dd-at { background: var(--amarelo); }
+.dd-nota { margin: 10px 2px 0; }
+@media (max-width: 760px) { .dd-quadro th, .dd-quadro td { padding: 6px 4px; font-size: 12px; } .dd-quadro .dd-tit { font-size: 15px; } .dd-quadro tfoot td { font-size: 12px; } }
+
 /* --- metas: editor --- */
 .editor-metas { width: 100%; border-collapse: collapse; }
 .editor-metas th, .editor-metas td { padding: 6px; border-bottom: 1px solid var(--grade); }
 .editor-metas input { width: 100%; text-align: right; font-variant-numeric: tabular-nums; }
 .editor-metas .pct { width: 70px; }
+.mv-tabela { max-width: 560px; }
+.ig-vis-dez { margin: 16px 0 0; }
+.ig-vis-dez .dezena { border: 1px solid var(--borda); border-radius: var(--raio); padding: 14px; }
 .editor-metas td.check { font-size: 12px; }
 .ok-txt { color: var(--bom); font-weight: 650; }
 .erro-txt { color: var(--critico); font-weight: 650; }
@@ -443,6 +465,7 @@ body.modo-tv:not(.tv-mouse), body.modo-tv:not(.tv-mouse) * { cursor: none !impor
     <nav class="menu" id="menu">
       <button data-pag="sintetico" data-painel="sintetico">Acompanhamento sintético</button>
       <button data-pag="dashboard" data-painel="dashboard">Acompanhamento analítico</button>
+      <button data-pag="diario" data-painel="diario">Dia a dia</button>
       <button data-pag="resumo" data-painel="resumo">Resumo do dia</button>
       <button data-pag="pagamentos" data-painel="pagamentos">Formas de pagamento</button>
       <button data-pag="ingressos" data-painel="ingressos">Ingressos</button>
@@ -458,6 +481,26 @@ body.modo-tv:not(.tv-mouse), body.modo-tv:not(.tv-mouse) * { cursor: none !impor
   <main>
     <!-- ---------- DASHBOARD ---------- -->
     <!-- ---------- ACOMPANHAMENTO SINTÉTICO (metas por departamento) ---------- -->
+    <section data-pagina="diario" class="oculto">
+      <div class="filtros">
+        <label>Mês <input type="month" id="dd-mes"></label>
+        <label>Do dia <select id="dd-ini"></select></label>
+        <label>Ao dia <select id="dd-fim"></select></label>
+        <label>Tipo de venda
+          <select id="dd-tipo">
+            <option value="todos">Todas</option>
+            <option value="comissionado">Comissionado</option>
+            <option value="nao">Não comissionado</option>
+          </select>
+        </label>
+        <label class="inline"><input type="checkbox" id="dd-devol" checked> Descontar devoluções</label>
+        <button id="dd-atualizar" title="Buscar de novo, inclusive o ano anterior no ERP">Atualizar</button>
+        <span class="atualizado" id="dd-atualizado"></span>
+      </div>
+      <div id="dd-aviso"></div>
+      <div class="dd-quadro" id="dd-quadro"></div>
+    </section>
+
     <section data-pagina="sintetico" class="oculto">
       <div class="filtros">
         <label>Mês <input type="month" id="s-mes"></label>
@@ -477,7 +520,7 @@ body.modo-tv:not(.tv-mouse), body.modo-tv:not(.tv-mouse) * { cursor: none !impor
       <div id="sint-aviso"></div>
       <div class="grade g4" id="sint-kpis"></div>
       <div class="painel">
-        <div class="painel-cab"><h2 id="sint-titulo">Metas por departamento</h2><span class="muted pequeno">mesma apuração do Acompanhamento analítico · clique no departamento para abrir o analítico filtrado · Laser e Miniaturas são produtos vendidos pela equipe: o realizado deles também está no departamento de quem vendeu</span></div>
+        <div class="painel-cab"><h2 id="sint-titulo">Metas por departamento</h2><span class="muted pequeno">mesma apuração do Acompanhamento analítico · clique no departamento para abrir o analítico filtrado · Laser é vendido pela equipe: o realizado dele também está no departamento de quem vendeu · Ingressos é a venda da bilheteria e soma no realizado da loja nos meses em que tem meta</span></div>
         <div class="tabela-wrap dep-tabela" id="sint-tabela"></div>
       </div>
       <div class="painel oculto" id="sint-comp">
@@ -532,7 +575,7 @@ body.modo-tv:not(.tv-mouse), body.modo-tv:not(.tv-mouse) * { cursor: none !impor
       <div class="grade g3" id="dezenas"></div>
 
       <div class="painel oculto" id="painel-deptos">
-        <div class="painel-cab"><h2>Metas por departamento</h2><span class="muted pequeno">clique no departamento para filtrar · Laser e Miniaturas são produtos vendidos pela equipe: o realizado deles também está no departamento de quem vendeu</span></div>
+        <div class="painel-cab"><h2>Metas por departamento</h2><span class="muted pequeno">clique no departamento para filtrar · Laser é vendido pela equipe: o realizado dele também está no departamento de quem vendeu · Ingressos é a venda da bilheteria e soma no realizado da loja nos meses em que tem meta</span></div>
         <div class="tabela-wrap dep-tabela" id="tab-deptos"></div>
       </div>
 
@@ -726,6 +769,10 @@ body.modo-tv:not(.tv-mouse), body.modo-tv:not(.tv-mouse) * { cursor: none !impor
       </div>
       <div id="ig-aviso"></div>
       <div class="grade g4" id="ig-kpis"></div>
+      <div class="painel oculto" id="ig-visit">
+        <div class="painel-cab"><h2 id="ig-visit-titulo">Meta de visitantes</h2><span class="muted pequeno" id="ig-visit-sub"></span></div>
+        <div id="ig-visit-corpo"></div>
+      </div>
       <div class="grade g2 ig-grade">
         <div class="painel">
           <div class="painel-cab"><h2>Participação por tipo de ingresso</h2><span class="legenda" id="ig-legenda"></span></div>
@@ -1277,6 +1324,19 @@ async function api(url) {
   if (u.pathname === '/api/erp/painel') { precisa('resumo'); return resumoPublicado(q('inicio'), q('fim')); }
   if (u.pathname === '/api/erp/estabelecimentos') { precisa('pagamentos'); if (!base.pagamentos || base.pagamentos.erro) throw new Error((base.pagamentos && base.pagamentos.erro) || 'Formas de pagamento não foram publicadas.'); return { estabelecimentos: base.pagamentos.estabelecimentos }; }
   if (u.pathname === '/api/erp/ingressos') { precisa('ingressos'); return ingressosPublicados(q('inicio'), q('fim')); }
+  if (u.pathname === '/api/dia-a-dia') {
+    precisa('diario');
+    if (!base.diario) throw new Error('O comparativo dia a dia mostra a empresa toda: disponível para Líder ou acima.');
+    const v = base.diario[q('mes')];
+    if (!v) throw new Error('Este mês não foi publicado.');
+    return v;
+  }
+  if (u.pathname === '/api/visitantes') {
+    precisa('ingressos');
+    const v = (base.visitantes || {})[q('mes')];
+    if (!v) throw new Error('Os visitantes deste mês não foram publicados.');
+    return v;
+  }
   if (u.pathname === '/api/erp/pagamentos') { precisa('pagamentos'); return pagamentosPublicados(q('inicio'), q('fim'), q('estab').split(',').filter(Boolean).map(Number)); }
   if (u.pathname === '/api/erp/ano-anterior') {
     precisa('sintetico');
@@ -1331,7 +1391,10 @@ document.addEventListener('click', e => { if (e.target.closest('[data-acao=sair]
 // ================= navegação =================
 const carregadores = {};
 function vaiPara(pag) {
-  $$('#menu button').forEach(b => b.classList.toggle('ativo', b.dataset.pag === pag));
+  $$('#menu button').forEach(b => {
+    b.classList.toggle('ativo', b.dataset.pag === pag);
+    if (b.dataset.pag === pag) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+  });
   $$('[data-pagina]').forEach(s => s.classList.toggle('oculto', s.dataset.pagina !== pag));
   carregadores[pag] && carregadores[pag]();
 }
@@ -1370,14 +1433,14 @@ const ultimoDiaImportado = d => d.importados.length ? Math.max(...d.importados.m
 
 /** Escolhe meta e calcula o resumo para os filtros. */
 const SEM_DEPTO = 'Sem departamento';
-/** Vendas de um departamento: Salão/Joalheria pelos vendedores (cadastro de usuários); Laser/Miniaturas pelos produtos. */
+/** Vendas de um departamento: Salão/Joalheria pelos vendedores (cadastro de usuários); Laser pelos produtos; Ingressos pela bilheteria. */
 function vendasDoDepto(d, depto) {
   const dep = d.departamentos;
   if (!dep || !depto) return d.vendas;
   if (dep.produto.includes(depto)) return dep.vendas[depto] || [];
   return d.vendas.filter(v => (dep.vendedores[v.vendedor] || SEM_DEPTO) === depto);
 }
-/** Meta de um departamento: a de Laser/Miniaturas digitada, a de Salão/Joalheria somada, a de "sem departamento" vinda da composição. */
+/** Meta de um departamento: a de Laser/Ingressos digitada, a de Salão/Joalheria somada, a de "sem departamento" vinda da composição. */
 function metaDoDepto(metas, depto) {
   if (depto === SEM_DEPTO) return ((metas.GERAL && metas.GERAL.composicao) || []).find(c => c.nome === SEM_DEPTO) || null;
   return metas['depto:' + depto] || null;
@@ -1476,9 +1539,11 @@ async function dadosPeriodo(ini, fim, forcar) {
     }
   }
   const dep = ultimo.departamentos;
+  // a bilheteria acompanha a meta: sem a meta da loja no período, somar só os meses que têm meta de Ingressos distorceria o total
+  const somados = metas.GERAL ? [...new Set(base.flatMap(p => (p.d.departamentos || {}).somados || []))] : [];
   return {
-    ...ultimo, vendas: base.flatMap(p => p.vendas), importados, metas, semMeta,
-    departamentos: dep ? { ...dep, vendas: Object.fromEntries(dep.produto.map(n => [n, base.flatMap(p => (((p.d.departamentos || {}).vendas || {})[n] || []).filter(dentro))])) } : dep,
+    ...ultimo, vendas: base.flatMap(p => p.vendas).filter(v => somados.length || v.vendedor !== 'BILHETERIA'), importados, metas, semMeta,
+    departamentos: dep ? { ...dep, somados, vendas: Object.fromEntries(dep.produto.map(n => [n, base.flatMap(p => (((p.d.departamentos || {}).vendas || {})[n] || []).filter(dentro))])) } : dep,
     periodo: { dias, decorridos: dias.filter(x => x <= ult).length, encerrado: fim < hoje(), ini, fim, desde: comDados.length && dias[0] > ini ? dias[0] : null },
   };
 }
@@ -1717,7 +1782,7 @@ function renderSintetico() {
   }
   // sem metas (ou sem a divisão por departamento) mostra assim mesmo as vendas e o comparativo com o ano anterior
   const semMeta = !g ? `Sem metas cadastradas para ${esc(nomeMes(d.mes))}: abaixo, só as vendas por departamento.`
-    : !g.composicao ? `As metas de ${esc(nomeMes(d.mes))} não estão divididas por departamento (Salão, Joalheria, Laser, Miniaturas). Cadastre-as na aba Metas.` : '';
+    : !g.composicao ? `As metas de ${esc(nomeMes(d.mes))} não estão divididas por departamento (Salão, Joalheria, Laser, Ingressos). Cadastre-as na aba Metas.` : '';
   if (semMeta) aviso.innerHTML = `<div class="msg info">${semMeta}</div>`;
   if (!d.importados.length) aviso.insertAdjacentHTML('beforeend', `<div class="msg info">Nenhuma venda gravada em ${esc(nomeMes(d.mes))}.</div>`);
   if (sint.tipo !== d.baseMeta) aviso.insertAdjacentHTML('beforeend', `<div class="msg info">Atenção: as metas estão cadastradas com base em vendas <b>${d.baseMeta === 'todos' ? 'totais' : 'comissionadas'}</b>, mas o filtro atual mostra "${esc($('#s-tipo').selectedOptions[0].text)}".</div>`);
@@ -1788,7 +1853,7 @@ function desenhaComparativo(aa, linhas, loja) {
   // período completo do ano anterior (o mês dele pode ter outro nº de dias)
   const fimTodoAnt = fim === d.diasNoMes ? aa.diasNoMes : Math.min(fim, aa.diasNoMes);
   const tipoOk = l => sint.tipo === 'todos' || (sint.tipo === 'nao' ? l.c === 0 : l.c === 1);
-  const equipe = [...d.departamentos.equipe, SEM_DEPTO];
+  const equipe = [...d.departamentos.equipe, SEM_DEPTO, ...(d.departamentos.somados || [])];
   const somaAnt = (depto, a, b) => Calc.r2(aa.linhas.filter(l => l.dia >= a && l.dia <= b && tipoOk(l) && (depto ? l.depto === depto : equipe.includes(l.depto))).reduce((s, l) => s + l.valor, 0));
   const nomeP = p ? `${p}ª dezena` : 'mês';
   const fx = (a, b) => (a === b ? `dia ${a}` : `dias ${a}–${b}`);
@@ -1888,6 +1953,54 @@ $('#f-ini').onchange = e => dashPeriodo(e.target.value || hoje(), $('#f-fim').va
 $('#f-fim').onchange = e => dashPeriodo($('#f-ini').value || e.target.value || hoje(), e.target.value || hoje());
 ['secao', 'setor', 'vendedor', 'tipo', 'depto'].forEach(k => $('#f-' + k).onchange = e => { filtros[k] = e.target.value; renderDashboard(); });
 $('#btn-atualizar').onclick = () => carregadores.dashboard(true);
+
+// ================= DIA A DIA (mês × mesmo mês do ano anterior) =================
+const dd = { mes: mesAtual(), ini: 1, fim: 31, tipo: 'todos', devol: true, dados: null, pedido: 0 };
+carregadores.diario = async (forcar) => {
+  const n = ++dd.pedido;
+  $('#dd-mes').value = dd.mes;
+  if (!dd.dados || dd.dados.mes !== dd.mes) { $('#dd-quadro').innerHTML = ''; msg($('#dd-aviso'), 'info', 'Buscando as vendas e o ano anterior no ERP…'); }
+  try {
+    const d = await api(`/api/dia-a-dia?mes=${dd.mes}${forcar === true ? '&novo=1' : ''}`);
+    if (n !== dd.pedido) return;
+    dd.dados = d;
+    msg($('#dd-aviso'), 'erro', d.erroAnterior ? 'Não foi possível buscar o ano anterior no ERP: ' + d.erroAnterior : '');
+    renderDiario();
+  } catch (e) { if (n === dd.pedido) { dd.dados = null; $('#dd-quadro').innerHTML = ''; msg($('#dd-aviso'), 'erro', e.message); } }
+};
+function renderDiario() {
+  const d = dd.dados, N = d.diasNoMes, [ano, mm] = d.mes.split('-');
+  const fim = Math.min(dd.fim, N), ini = Math.min(dd.ini, fim), dois = x => String(x).padStart(2, '0');
+  for (const [id, atual] of [['#dd-ini', ini], ['#dd-fim', fim]]) $(id).innerHTML = Array.from({ length: N }, (_, i) => `<option ${i + 1 === atual ? 'selected' : ''}>${i + 1}</option>`).join('');
+  marcaAtualizacao('dd-atualizado', d.atualizadoEm, 'Última gravação de vendas');
+  // [não comissionado, comissionado], menos as devoluções quando marcado
+  const pega = p => (dd.tipo === 'todos' ? p[0] + p[1] : p[dd.tipo === 'comissionado' ? 1 : 0]);
+  const valor = x => Calc.r2(pega(x.v) - (dd.devol ? pega(x.d) : 0));
+  const tem = new Set(d.comDados), h = hoje();
+  const linhas = Array.from({ length: fim - ini + 1 }, (_, i) => {
+    const dia = ini + i, data = `${d.mes}-${dois(dia)}`;
+    return { dia, at: tem.has(dia) && data <= h ? valor(d.atual[dia - 1]) : null, an: d.anterior ? valor(d.anterior[dia - 1]) : null, emCurso: data === h, fechado: data < h && tem.has(dia), falha: data < h && !tem.has(dia) };
+  });
+  // o total compara só dias já fechados: o de hoje ainda está vendendo
+  const fechados = linhas.filter(l => l.fechado), soma = k => Calc.r2(fechados.reduce((s, l) => s + (l[k] || 0), 0));
+  const tAt = soma('at'), tAn = soma('an'), ult = fechados.at(-1);
+  const varia = (a, b) => (b > 0 ? `${a >= b ? '+' : '−'}${pct(Math.abs(a / b - 1))}` : '–');
+  const mesCurto = new Date(ano, mm - 1, 1).toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '');
+  const nome = new Date(ano, mm - 1, 1).toLocaleDateString('pt-BR', { month: 'long' });
+  const cor = l => (!l.fechado || l.an === null ? '' : l.at >= l.an ? 'dd-sobe' : 'dd-desce');
+  $('#dd-quadro').innerHTML = `<table><thead><tr><th class="dd-tit" colspan="4">Acompanhamento dia a dia vendas ${esc(nome)}</th></tr>
+    <tr class="dd-cab"><th>DIA</th><th>${ano - 1}</th><th>Variação</th><th>${ano}</th></tr></thead><tbody>
+    ${linhas.map(l => `<tr><td class="dd-dia">${dois(l.dia)}/${esc(mesCurto)}</td><td class="${l.fechado ? 'dd-ant' : ''}">${l.an === null ? '–' : brl(l.an)}</td>
+      <td>${l.fechado && l.an !== null ? varia(l.at, l.an) : l.emCurso ? '<i>hoje, em andamento</i>' : l.falha ? '<i>sem dados</i>' : ''}</td><td class="dd-at ${cor(l)}">${l.at === null ? '' : brl(l.at)}</td></tr>`).join('')}
+    </tbody><tfoot><tr><td></td><td>${ult && d.anterior ? brl(tAn) : '–'}</td><td>${ult ? `<i>até dia ${dois(ult.dia)}/${mm}</i>${d.anterior ? `<br>${varia(tAt, tAn)}` : ''}` : ''}</td><td class="dd-at">${ult ? brl(tAt) : '–'}</td></tr></tfoot></table>
+    <p class="muted pequeno dd-nota">Verde = vendeu igual ou mais que no mesmo dia de ${ano - 1}; vermelho = vendeu menos. O total soma só os dias já fechados, nos dois anos. Vendas da loja, sem ingressos${dd.devol ? ', descontadas as devoluções feitas em cada dia' : ', sem descontar devoluções'}.${d.anterior ? ` Total de ${ano - 1} do dia ${ini} ao ${fim}: ${brl(Calc.r2(linhas.reduce((s, l) => s + l.an, 0)))}.` : ''}</p>`;
+}
+$('#dd-mes').onchange = e => { dd.mes = e.target.value || mesAtual(); dd.ini = 1; dd.fim = 31; carregadores.diario(); };
+$('#dd-ini').onchange = e => { dd.ini = Number(e.target.value); if (dd.fim < dd.ini) dd.fim = dd.ini; renderDiario(); };
+$('#dd-fim').onchange = e => { dd.fim = Number(e.target.value); if (dd.ini > dd.fim) dd.ini = dd.fim; renderDiario(); };
+$('#dd-tipo').onchange = e => { dd.tipo = e.target.value; if (dd.dados) renderDiario(); };
+$('#dd-devol').onchange = e => { dd.devol = e.target.checked; if (dd.dados) renderDiario(); };
+$('#dd-atualizar').onclick = () => carregadores.diario(true);
 
 // ================= RELATÓRIOS =================
 carregadores.relatorios = async () => {
@@ -2464,8 +2577,42 @@ const ehCortesia = x => x.quantidade > 0 && x.valor / x.quantidade < 1; // corte
 carregadores.ingressos = async () => {
   $('#ig-ini').value = ig.ini; $('#ig-fim').value = ig.fim; $('#ig-medida').value = ig.medida;
   $$('#ig-atalhos [data-ig]').forEach(b => b.classList.toggle('ativo', b.dataset.ig === ig.atalho));
-  await consultaIngressos();
+  await Promise.all([metaDeVisitantes(), consultaIngressos()]);
 };
+/** Visitantes × meta do mês em que o período termina (mês inteiro e dezenas). */
+let igVisPedido = 0;
+async function metaDeVisitantes() {
+  const n = ++igVisPedido, mes = ig.fim.slice(0, 7);
+  let d;
+  try { d = await api('/api/visitantes?mes=' + mes); }
+  catch { if (n === igVisPedido) $('#ig-visit').classList.add('oculto'); return; }
+  if (n !== igVisPedido) return;
+  $('#ig-visit').classList.remove('oculto');
+  $('#ig-visit-titulo').textContent = `Meta de visitantes — ${nomeMes(mes)}`;
+  const nivel = x => ({ base: x || 0 });
+  const R = Calc.resumo({ vendas: d.porDia, meta: d.meta && { mensal: nivel(d.meta.mensal), dezenas: d.meta.dezenas.map(nivel) }, mes, diasNoMes: d.diasNoMes, ultimoDia: d.ultimoDia });
+  $('#ig-visit-sub').textContent = `visitantes = pulseiras sem as canceladas, como no Resumo do dia · ${d.ultimoDia ? `dados até o dia ${d.ultimoDia}` : 'sem dados neste mês'}`;
+  const linha = `<b style="font-size:22px;font-weight:400">${inteiro(R.total)}</b> visitante(s) no mês · média de ${inteiro(R.mediaDia)} por dia`;
+  if (!d.meta) {
+    $('#ig-visit-corpo').innerHTML = `<p style="margin:0">${linha}</p><p class="muted" style="margin:6px 0 0">Sem meta de visitantes neste mês.${eu && eu.metas >= 2 ? ' Cadastre na aba Metas, quadro "Meta de visitantes".' : ''}</p>`;
+    return;
+  }
+  // o dia de hoje ainda recebe visitantes: mês e dezena só encerram no dia seguinte ao último
+  const diaHoje = mes < mesAtual() ? 99 : mes > mesAtual() ? 0 : Number(hoje().slice(8, 10)), fechado = diaHoje > d.diasNoMes;
+  const b = { ...R.niveis[0], semProjecao: !R.restantes }, st = statusMeta({ ...b, encerrado: fechado });
+  $('#ig-visit-corpo').innerHTML = `<div class="meta-linha">
+      <div class="topo-linha"><span class="nome">${linha}</span><span><span class="status ${st.cls}">${st.txt}</span> <b class="num" title="${dicaFalta(b.pct)}">${b.pct >= 1 ? '' : 'falta '}${pctFalta(b.pct)}</b></span></div>
+      ${barraFalta(b, COR.base, { traco: !fechado })}
+      <div class="detalhe"><span>Meta base ${inteiro(b.alvo)}</span><span>Faltam ${inteiro(b.falta)}</span>${b.semProjecao || !d.ultimoDia ? '' : `<span>Necessário ${inteiro(Math.ceil(b.porDia))}/dia (${R.restantes} dias)</span><span>Projeção ${inteiro(R.projecao)} (${pct(b.projecaoPct)})</span>`}</div>
+    </div>
+    <div class="grade g3 ig-vis-dez">${R.dezenas.map(z => {
+    const fim = z.status === 'encerrada' && diaHoje > z.fim, x = { ...z.niveis[0], semProjecao: z.status === 'encerrada' }, s = z.status === 'futura' ? { cls: '', txt: 'a iniciar' } : statusMeta({ ...x, encerrado: fim });
+    return `<div class="dezena"><div class="cab"><h3>${z.dz}ª dezena</h3><span class="muted pequeno">dias ${z.ini}–${z.fim}</span></div>
+      <div class="real">${inteiro(z.real)} <span class="muted pequeno">de ${inteiro(x.alvo)}</span></div>
+      ${barraFalta(x, COR.base, { traco: z.status === 'andamento' })}
+      <div class="pequeno" style="margin-top:8px"><span class="status ${s.cls}">${s.txt}</span> <span title="${dicaFalta(x.pct)}">${x.pct >= 1 ? pctFalta(x.pct) : `${fim ? 'faltaram' : 'faltam'} ${inteiro(x.falta)} (${pctFalta(x.pct)})`}</span>${z.status === 'andamento' && x.porDia ? ` · ${inteiro(Math.ceil(x.porDia))}/dia` : ''}</div></div>`;
+  }).join('')}</div>`;
+}
 let igPedido = 0;
 async function consultaIngressos(forcar = false) {
   const n = ++igPedido;
@@ -2553,7 +2700,7 @@ $$('#ig-atalhos [data-ig]').forEach(b => b.onclick = () => {
 $('#ig-ini').onchange = e => igPeriodo(e.target.value || hoje(), $('#ig-fim').value || e.target.value);
 $('#ig-fim').onchange = e => igPeriodo($('#ig-ini').value || e.target.value, e.target.value || hoje());
 $('#ig-medida').onchange = e => { ig.medida = e.target.value; if (ig.dados) renderIngressos(); };
-$('#ig-atualizar').onclick = () => consultaIngressos(true);
+$('#ig-atualizar').onclick = () => { metaDeVisitantes(); consultaIngressos(true); };
 $('#ig-csv').onclick = () => {
   if (!ig.dados) return;
   const cel = v => `"${String(v).replace(/"/g, '""')}"`, n = v => (Number(v) || 0).toLocaleString('pt-BR', { maximumFractionDigits: 2 });
