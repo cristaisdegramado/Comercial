@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zj9bKBh/k/3BaviFHFIeMMBkbnsjUZL4IxW9La+Zs70=' 'sha256-RfI0UHVw0OJaaAKR2rgRSEidlK4PRu39ZR8Dqrn29xQ=' 'sha256-sfjq5PELHj1u1YKvqPpXJW/0mokkmOXBXzFxocBdaTE='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zj9bKBh/k/3BaviFHFIeMMBkbnsjUZL4IxW9La+Zs70=' 'sha256-RfI0UHVw0OJaaAKR2rgRSEidlK4PRu39ZR8Dqrn29xQ=' 'sha256-uVoo/NjEBXGMwZJPKouDeIkACF192jTKxoBrtLvBiEE='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -290,6 +290,15 @@ tfoot td { font-weight: 700; border-top: 2px solid var(--borda); }
 @media (max-width: 760px) { .pg-comp-kpis { grid-template-columns: minmax(0, 1fr); } }
 
 /* --- ingressos --- */
+.ig-rec-filtro { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; }
+.ig-rec-nav { display: flex; align-items: center; gap: 4px; }
+.ig-rec-grade { display: grid; grid-template-columns: minmax(200px, 280px) minmax(0, 1fr); gap: 16px 24px; align-items: start; }
+.ig-rec-medias { display: grid; gap: 12px; }
+.ig-rec-tab td:first-child, .ig-rec-tab th:first-child { width: 44px; }
+.ig-rec-tab td:nth-child(3) { width: 45%; }
+.ig-rec-barra { display: flex; align-items: center; gap: 8px; padding-right: 48px; }
+.ig-rec-barra i { height: 12px; border-radius: 3px; background: var(--laranja); flex: none; }
+@media (max-width: 760px) { #ig-rec-tipo button { padding-left: 10px; padding-right: 10px; } .ig-rec-grade { grid-template-columns: minmax(0, 1fr); } .ig-rec-tab td:nth-child(3) { width: 34%; } .ig-rec-tab td .muted { display: block; } }
 .ig-tabela { max-height: 640px; }
 .ig-tabela table { font-size: 13px; }
 .ig-grade { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
@@ -772,6 +781,25 @@ body.modo-tv:not(.tv-mouse), body.modo-tv:not(.tv-mouse) * { cursor: none !impor
       <div class="painel oculto" id="ig-visit">
         <div class="painel-cab"><h2 id="ig-visit-titulo">Meta de visitantes</h2><span class="muted pequeno" id="ig-visit-sub"></span></div>
         <div id="ig-visit-corpo"></div>
+      </div>
+      <div class="painel" id="ig-rec">
+        <div class="painel-cab"><h2>Recordes de visitação</h2>
+          <div class="ig-rec-filtro">
+            <span class="atalhos" id="ig-rec-tipo">
+              <button type="button" data-rec="todos">Todos os anos</button>
+              <button type="button" data-rec="ano">Ano</button>
+              <button type="button" data-rec="mes">Mês</button>
+              <button type="button" data-rec="semana">Semana</button>
+            </span>
+            <span class="ig-rec-nav" id="ig-rec-nav">
+              <button type="button" data-rec-passo="-1" title="Anterior" aria-label="Período anterior">‹</button>
+              <select id="ig-rec-ano" aria-label="Ano"></select>
+              <input type="month" id="ig-rec-mes" aria-label="Mês">
+              <input type="date" id="ig-rec-dia" aria-label="Um dia da semana desejada" title="Escolha qualquer dia da semana desejada">
+              <button type="button" data-rec-passo="1" title="Próximo" aria-label="Próximo período">›</button>
+            </span>
+          </div></div>
+        <div id="ig-rec-corpo"></div>
       </div>
       <div class="grade g2 ig-grade">
         <div class="painel">
@@ -1330,6 +1358,11 @@ async function api(url) {
     const v = base.diario[q('mes')];
     if (!v) throw new Error('Este mês não foi publicado.');
     return v;
+  }
+  if (u.pathname === '/api/visitantes/recordes') {
+    precisa('ingressos');
+    if (!base.recordes) throw new Error('Os recordes de visitação não foram publicados.');
+    return base.recordes;
   }
   if (u.pathname === '/api/visitantes') {
     precisa('ingressos');
@@ -2577,7 +2610,7 @@ const ehCortesia = x => x.quantidade > 0 && x.valor / x.quantidade < 1; // corte
 carregadores.ingressos = async () => {
   $('#ig-ini').value = ig.ini; $('#ig-fim').value = ig.fim; $('#ig-medida').value = ig.medida;
   $$('#ig-atalhos [data-ig]').forEach(b => b.classList.toggle('ativo', b.dataset.ig === ig.atalho));
-  await Promise.all([metaDeVisitantes(), consultaIngressos()]);
+  await Promise.all([metaDeVisitantes(), recordesDeVisitacao(), consultaIngressos()]);
 };
 /** Visitantes × meta do mês em que o período termina (mês inteiro e dezenas). */
 let igVisPedido = 0;
@@ -2613,6 +2646,72 @@ async function metaDeVisitantes() {
       <div class="pequeno" style="margin-top:8px"><span class="status ${s.cls}">${s.txt}</span> <span title="${dicaFalta(x.pct)}">${x.pct >= 1 ? pctFalta(x.pct) : `${fim ? 'faltaram' : 'faltam'} ${inteiro(x.falta)} (${pctFalta(x.pct)})`}</span>${z.status === 'andamento' && x.porDia ? ` · ${inteiro(Math.ceil(x.porDia))}/dia` : ''}</div></div>`;
   }).join('')}</div>`;
 }
+/** Até 10 dias com mais visitantes e a média por dia: todos os anos, um ano, um mês ou uma semana (não segue as datas do filtro da aba). */
+let igRec = null;
+const igRecSel = { tipo: 'todos', dia: hoje() }; // o ano, o mês e a semana são os do dia escolhido
+async function recordesDeVisitacao(forcar = false) {
+  try { igRec = await api('/api/visitantes/recordes' + (forcar ? '?novo=1' : '')); }
+  catch (e) { igRec = null; $('#ig-rec-nav').classList.add('oculto'); return msg($('#ig-rec-corpo'), 'info', e.message); }
+  renderRecordes();
+}
+/** [início, fim, nome] do período escolhido; a semana vai de segunda a domingo. */
+function periodoRecordes() {
+  const { tipo, dia } = igRecSel;
+  if (tipo === 'ano') return [dia.slice(0, 4) + '-01-01', dia.slice(0, 4) + '-12-31', dia.slice(0, 4)];
+  if (tipo === 'mes') return [dia.slice(0, 7) + '-01', dia.slice(0, 7) + '-31', nomeMes(dia.slice(0, 7))];
+  if (tipo === 'semana') { const ini = somaDias(dia, -((new Date(dia + 'T12:00').getDay() + 6) % 7)), fim = somaDias(ini, 6); return [ini, fim, `${dataBR(ini)} a ${dataBR(fim)}`]; }
+  return [igRec.desde, igRec.hoje, 'todos os anos'];
+}
+function escolheRecordes(tipo, dia) {
+  if (!igRec) return;
+  igRecSel.tipo = tipo;
+  igRecSel.dia = !dia || dia > igRec.hoje ? igRec.hoje : dia < igRec.desde ? igRec.desde : dia;
+  renderRecordes();
+}
+function renderRecordes() {
+  if (!igRec) return;
+  const { tipo, dia } = igRecSel, [ini, fim, nome] = periodoRecordes();
+  $$('#ig-rec-tipo [data-rec]').forEach(b => b.classList.toggle('ativo', b.dataset.rec === tipo));
+  $('#ig-rec-nav').classList.toggle('oculto', tipo === 'todos');
+  const anos = []; for (let a = Number(igRec.hoje.slice(0, 4)); a >= Number(igRec.desde.slice(0, 4)); a--) anos.push(a);
+  $('#ig-rec-ano').innerHTML = anos.map(a => `<option>${a}</option>`).join('');
+  for (const [id, t, v, n] of [['ano', 'ano', dia.slice(0, 4), 4], ['mes', 'mes', dia.slice(0, 7), 7], ['dia', 'semana', dia, 10]]) {
+    const el = $('#ig-rec-' + id);
+    el.classList.toggle('oculto', t !== tipo); el.value = v;
+    if (id !== 'ano') { el.min = igRec.desde.slice(0, n); el.max = igRec.hoje.slice(0, n); }
+  }
+  $('#ig-rec-nav [data-rec-passo="-1"]').disabled = ini <= igRec.desde;
+  $('#ig-rec-nav [data-rec-passo="1"]').disabled = fim >= igRec.hoje;
+
+  const resumo = lista => { // a média usa os dias com visitantes, sem o de hoje, que ainda está em andamento
+    const fechados = lista.filter(([d]) => d < igRec.hoje), total = fechados.reduce((s, [, n]) => s + n, 0);
+    return { total, dias: fechados.length, media: fechados.length ? total / fechados.length : 0 };
+  };
+  const doPeriodo = igRec.dias.filter(([d]) => d >= ini && d <= fim), G = resumo(igRec.dias), R = resumo(doPeriodo);
+  const recordes = [...doPeriodo].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? 1 : -1)).slice(0, 10), maior = recordes.length ? recordes[0][1] : 0;
+  const semana = d => new Date(d + 'T12:00').toLocaleDateString('pt-BR', { weekday: 'long' });
+  const media = (rot, x) => `<div class="kpi"><div class="rotulo">${rot}</div><div class="valor">${x.dias ? inteiro(x.media) : '–'} <span class="muted pequeno">por dia</span></div>
+    <div class="sub">${inteiro(x.total)} visitantes em ${inteiro(x.dias)} ${x.dias === 1 ? 'dia' : 'dias'} com visitação</div></div>`;
+  $('#ig-rec-corpo').innerHTML = `<div class="ig-rec-grade"><div class="ig-rec-medias">
+      ${media(`Média geral de visitantes<br>desde ${dataBR(igRec.desde)}`, G)}${tipo === 'todos' ? '' : media(`Média de visitantes<br>${esc(nome)}`, R)}</div>
+    <div class="tabela-wrap">${recordes.length ? `<table class="ig-rec-tab"><thead><tr><th class="num">#</th><th>Dia</th><th>Visitantes</th><th class="num" title="Quantas vezes a média geral">× média geral</th></tr></thead>
+      <tbody>${recordes.map(([d, n], i) => `<tr><td class="num">${i + 1}º</td><td><b>${dataBR(d)}</b> <span class="muted">${semana(d)}${d === igRec.hoje ? ' · hoje, em andamento' : ''}</span></td>
+        <td><div class="ig-rec-barra"><i style="width:${maior ? n / maior * 100 : 0}%"></i><b class="num">${inteiro(n)}</b></div></td>
+        <td class="num">${G.media ? (n / G.media).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '×' : '–'}</td></tr>`).join('')}</tbody></table>` : `<p class="muted">Sem visitantes em ${esc(nome)}.</p>`}</div></div>
+    <p class="muted pequeno" style="margin:10px 0 0">Visitantes = pulseiras sem as canceladas, como no Resumo do dia. As médias não contam o dia de hoje. A semana vai de segunda a domingo. Este quadro não segue as datas escolhidas no topo da aba.</p>`;
+}
+$$('#ig-rec-tipo [data-rec]').forEach(b => b.onclick = () => escolheRecordes(b.dataset.rec, igRecSel.dia));
+$('#ig-rec-ano').onchange = e => escolheRecordes('ano', e.target.value + igRecSel.dia.slice(4, 7) + '-01');
+$('#ig-rec-mes').onchange = e => escolheRecordes('mes', e.target.value && e.target.value + '-01');
+$('#ig-rec-dia').onchange = e => escolheRecordes('semana', e.target.value);
+$$('#ig-rec-nav [data-rec-passo]').forEach(b => b.onclick = () => {
+  if (!igRec) return;
+  const { tipo, dia } = igRecSel, n = Number(b.dataset.recPasso);
+  if (tipo === 'ano') return escolheRecordes(tipo, (Number(dia.slice(0, 4)) + n) + dia.slice(4, 7) + '-01');
+  if (tipo === 'semana') return escolheRecordes(tipo, somaDias(dia, 7 * n));
+  const m = Number(dia.slice(5, 7)) + n, a = Number(dia.slice(0, 4)) + (m > 12 ? 1 : m < 1 ? -1 : 0);
+  escolheRecordes(tipo, `${a}-${String((m + 11) % 12 + 1).padStart(2, '0')}-01`);
+});
 let igPedido = 0;
 async function consultaIngressos(forcar = false) {
   const n = ++igPedido;
@@ -2700,7 +2799,7 @@ $$('#ig-atalhos [data-ig]').forEach(b => b.onclick = () => {
 $('#ig-ini').onchange = e => igPeriodo(e.target.value || hoje(), $('#ig-fim').value || e.target.value);
 $('#ig-fim').onchange = e => igPeriodo($('#ig-ini').value || e.target.value, e.target.value || hoje());
 $('#ig-medida').onchange = e => { ig.medida = e.target.value; if (ig.dados) renderIngressos(); };
-$('#ig-atualizar').onclick = () => { metaDeVisitantes(); consultaIngressos(true); };
+$('#ig-atualizar').onclick = () => { metaDeVisitantes(); recordesDeVisitacao(true); consultaIngressos(true); };
 $('#ig-csv').onclick = () => {
   if (!ig.dados) return;
   const cel = v => `"${String(v).replace(/"/g, '""')}"`, n = v => (Number(v) || 0).toLocaleString('pt-BR', { maximumFractionDigits: 2 });
